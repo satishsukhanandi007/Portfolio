@@ -456,8 +456,8 @@
     box(0.1, 2.8, 5.0, wallMat, 4.25, 1.4, 2.5, scene, false);
     box(0.35, 0.38, 5.0, wallMat, 4.02, 2.61, 2.5, scene, false); // upper floating beam
     box(0.03, 0.09, 5.0, skirtMat, 4.185, 0.045, 2.5, scene, false);
-    // Structural pillar between Bed 1 alcove and Satish's bed
-    box(0.36, 2.8, 0.36, wallMat, 4.02, 1.4, 1.42, scene, true);
+    // Structural pillar between Desk 1 and Satish's bed
+    box(0.36, 2.8, 0.28, wallMat, 4.02, 1.4, 1.56, scene, true);
     // Two LED Tube lights mounted side-by-side on the floating beam face
     const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 1.25 });
     box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 1.95, scene, false);
@@ -594,9 +594,9 @@
 
     const satishSheetMat = new THREE.MeshStandardMaterial({ map: makeSatishSheetTex(), roughness: 0.88 });
     const plaidMat = new THREE.MeshStandardMaterial({ map: makePlaidTex(), roughness: 0.9 });
-    makeBed(0.56, new THREE.MeshStandardMaterial({ color: 0x3b4e5a, roughness: 0.88 }), null, true, null); // Bed 1 (window alcove)
-    makeBed(2.12, satishSheetMat, plaidMat, true, "desk"); // Bed 2 (Satish's middle bed)
-    makeBed(3.88, new THREE.MeshStandardMaterial({ color: 0x821e33, roughness: 0.85 }), null, false, null); // Bed 3 (maroon)
+    makeBed(0.50, new THREE.MeshStandardMaterial({ color: 0x3b4e5a, roughness: 0.88 }), null, true, null); // Bed 1 (window alcove)
+    makeBed(2.18, satishSheetMat, plaidMat, true, "desk"); // Bed 2 (Satish's middle bed)
+    makeBed(3.93, new THREE.MeshStandardMaterial({ color: 0x821e33, roughness: 0.85 }), null, false, null); // Bed 3 (maroon)
 
     // 3 Study Desks + Chairs
     function makeDesk(z, width, chairColor, isSatishDesk) {
@@ -646,9 +646,9 @@
       return g;
     }
 
-    makeDesk(1.14, 0.56, 0x1a1d23, false); // Desk 1
-    makeDesk(2.92, 0.88, 0xf3f4f6, true);  // Desk 2 (Satish's white chair + laptop)
-    makeDesk(4.62, 0.72, 0x1a1d23, false); // Desk 3 (by entrance wall)
+    makeDesk(1.19, 0.44, 0x1a1d23, false); // Desk 1 (clear of Bed 1 & pillar)
+    makeDesk(3.05, 0.80, 0xf3f4f6, true);  // Desk 2 (Satish's white chair + laptop)
+    makeDesk(4.70, 0.54, 0x1a1d23, false); // Desk 3 (by entrance wall)
 
     // Hotspot Markers
     const markers = [];
