@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Satish Sukhanandi — 3D Hostel Room Tour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: rgba(15, 23, 42, 0.86);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, sans-serif; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .topbar {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .title-pill, .controls-pill {
+      pointer-events: auto;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 1rem;
+    }
+    .title-pill h1 { font-size: 1rem; font-weight: 700; }
+    .title-pill p { font-size: 0.8rem; color: var(--muted); }
+
+    .controls-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-ui {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ui:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
+    .btn-ui.active { background: var(--accent); color: #08121e; border-color: var(--accent); }
+
+    .dock {
+      position: fixed;
+      left: 1rem;
+      bottom: 1rem;
+      right: 1rem;
+      max-width: 34rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .dock > * { pointer-events: auto; }
+
+    #info-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+    }
+    #info-card[hidden] { display: none; }
+    #info-card h2 { font-size: 1.05rem; margin-bottom: 0.25rem; color: var(--accent); }
+    #info-card p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.45; }
+
+    .tour-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .tour-btn {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tour-btn:hover { border-color: var(--accent); }
+    .tour-btn[aria-pressed="true"] { background: var(--accent); color: #08121e; border-color: var(--accent); }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(11, 15, 23, 0.72);
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      align-self: flex-start;
+    }
+
+    .pad {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      display: grid;
+      grid-template-columns: repeat(3, 2.6rem);
+      gap: 0.3rem;
+      z-index: 10;
+      touch-action: none;
+      user-select: none;
+    }
+    .pad[hidden] { display: none; }
+    .pad button {
+      height: 2.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .pad button:active { background: var(--accent); color: #08121e; }
+    .pad [data-d="f"] { grid-column: 2; }
+    .pad [data-d="l"] { grid-column: 1; grid-row: 2; }
+    .pad [data-d="b"] { grid-column: 2; grid-row: 2; }
+    .pad [data-d="r"] { grid-column: 3; grid-row: 2; }
+
+    #tip {
+      position: fixed;
+      pointer-events: none;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      display: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" aria-label="Interactive 3D model of Satish Sukhanandi's hostel room"></canvas>
+
+  <div class="topbar">
+    <div class="title-pill">
+      <h1>3D Hostel Room Tour</h1>
+      <p>3-Sharing Room &bull; 4.2m &times; 5.0m &times; 2.8m</p>
+    </div>
+    <div class="controls-pill">
+      <button type="button" id="theme-toggle" class="btn-ui">Night Mode</button>
+      <a href="index.html#room-tour" class="btn-ui" target="_top">Back to Portfolio</a>
+    </div>
+  </div>
+
+  <div class="dock">
+    <section id="info-card" hidden aria-live="polite">
+      <h2 id="info-title"></h2>
+      <p id="info-body"></p>
+    </section>
+    <p class="hint" id="hint">Drag to look around &bull; Walk with W A S D / Arrow keys / Pad &bull; Click glowing markers or Tour Stops</p>
+    <nav class="tour-nav" id="tour-nav" aria-label="Room Tour Stops"></nav>
+  </div>
+
+  <div class="pad" id="pad">
+    <button type="button" data-d="f" aria-label="Walk forward">&#9650;</button>
+    <button type="button" data-d="l" aria-label="Step left">&#9664;</button>
+    <button type="button" data-d="b" aria-label="Walk back">&#9660;</button>
+    <button type="button" data-d="r" aria-label="Step right">&#9654;</button>
+  </div>
+  <div id="tip"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const SPOTS = {
+      overview: {
+        label: "Overview",
+        title: "Room Overview (3-Sharing)",
+        desc: "4.2m x 5.0m room with three beds and desks along the right wall, three wardrobes, an attached washroom with split AC, and a curtained window.",
+        p: [1.55, 1.75, 4.45],
+        l: [2.45, 1.05, 1.7],
+        m: null
+      },
+      desk: {
+        label: "My Desk & Bed",
+        title: "Satish's Study Desk & Middle Bed",
+        desc: "Middle bed (grey ribbon sheet & plaid blanket) paired with my coding desk, white chair with cushion, laptop running terminal/IDE, and power outlet.",
+        p: [2.25, 1.38, 2.75],
+        l: [3.85, 0.85, 2.65],
+        m: [3.65, 1.32, 2.65],
+        tip: "My Study Desk & Laptop"
+      },
+      wardrobe: {
+        label: "My Wardrobe",
+        title: "Satish's Wardrobe (Opposite Middle Bed)",
+        desc: "Two-door oak-laminate wardrobe positioned outside the washroom wall, directly opposite my middle bed and study desk.",
+        p: [2.2, 1.35, 1.48],
+        l: [0.55, 1.25, 1.48],
+        m: [0.95, 2.08, 1.48],
+        tip: "My Wardrobe"
+      },
+      washroom: {
+        label: "Washroom & AC",
+        title: "Washroom, Bathroom & Split AC",
+        desc: "Recessed alcove with granite doorframe, central sink and mirror, bathroom on the left, washroom on the right, and split AC mounted above.",
+        p: [2.35, 1.5, 2.75],
+        l: [0.55, 1.45, 2.75],
+        m: [0.95, 2.35, 2.75],
+        tip: "Washroom, Bathroom & AC"
+      },
+      door: {
+        label: "Entrance",
+        title: "Entrance Door & Niche",
+        desc: "Charcoal-grey entrance door with frosted ribbed transom glass, smart lever lock, electrical distribution box, and the recessed corner wardrobe.",
+        p: [2.1, 1.5, 3.05],
+        l: [1.3, 1.35, 4.95],
+        m: [1.35, 2.25, 4.75],
+        tip: "Entrance Door"
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const nav = $("tour-nav");
+    nav.innerHTML =
+      '<button type="button" class="tour-btn" data-k="explore">Free Walk</button>' +
+      Object.keys(SPOTS)
+        .map((k) => `<button type="button" class="tour-btn" data-k="${k}">${SPOTS[k].label}</button>`)
+        .join("");
+
+    const cv = $("c");
+    const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xcfd8e3);
+    const cam = new THREE.PerspectiveCamera(58, 1, 0.08, 40);
+
+    // Procedural textures for realism
+    function makeWoodTex(baseHex = "#bfa074", grainHex = "#9f7e52") {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = baseHex;
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 90; i++) {
+        g.strokeStyle = grainHex;
+        g.globalAlpha = 0.08 + (i % 5) * 0.025;
+        g.lineWidth = 1 + (i % 3);
+        const x = (i * 19) % 256;
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.bezierCurveTo(x + 6, 85, x - 6, 170, x + 2, 256);
+        g.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      return t;
+    }
+
+    function makeTileTex() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = "#dfd6c4";
+      g.fillRect(0, 0, 256, 256);
+      g.fillStyle = "rgba(255,255,255,0.16)";
+      g.fillRect(4, 4, 248, 248);
+      g.strokeStyle = "#b9ae98";
+      g.lineWidth = 4;
+      g.strokeRect(0, 0, 256, 256);
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(7, 8.3);
+      return t;
+    }
+
+    function makeCurtainTex() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = "#ede9e1";
+      g.fillRect(0, 0, 256, 256);
+      const palette = ["#d84d2a", "#9f9b95", "#1c4b8f", "#5fa7ba", "#9f9b95", "#d84d2a"];
+      for (let row = 0; row < 12; row++) {
+        g.fillStyle = palette[row % palette.length];
+        for (let col = 0; col < 10; col++) {
+          g.beginPath();
+          g.arc(12 + col * 26, 10 + row * 21, 9, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(1.2, 1.8);
+      return t;
+    }
+
+    function makeSatishSheetTex() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = "#5c6469";
+      g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = "#b7ab97";
+      g.lineWidth = 3;
+      for (let i = -1; i < 6; i++) {
+        g.beginPath();
+        g.ellipse(i * 55 + 28, 64, 38, 22, 0.35, 0, Math.PI * 2);
+        g.stroke();
+        g.beginPath();
+        g.ellipse(i * 55 + 12, 192, 40, 24, -0.35, 0, Math.PI * 2);
+        g.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(2, 2);
+      return t;
+    }
+
+    function makePlaidTex() {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = "#8a7570";
+      g.fillRect(0, 0, 128, 128);
+      g.fillStyle = "rgba(45, 25, 25, 0.45)";
+      for (let i = 0; i < 128; i += 16) {
+        g.fillRect(i, 0, 4, 128);
+        g.fillRect(0, i, 128, 4);
+      }
+      g.fillStyle = "rgba(235, 225, 215, 0.35)";
+      for (let i = 8; i < 128; i += 32) {
+        g.fillRect(i, 0, 2, 128);
+        g.fillRect(0, i, 128, 2);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(2, 2);
+      return t;
+    }
+
+    function makeWindowSkyTex(isNight) {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 0, 512);
+      if (isNight) {
+        grad.addColorStop(0, "#0b132b");
+        grad.addColorStop(1, "#1c2541");
+      } else {
+        grad.addColorStop(0, "#7ab8eb");
+        grad.addColorStop(1, "#d9ecfa");
+      }
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      return t;
+    }
+
+    const woodTex = makeWoodTex();
+    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.68, metalness: 0.04 });
+    const darkWoodMat = new THREE.MeshStandardMaterial({ map: makeWoodTex("#a6865b", "#876942"), roughness: 0.72 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.9 });
+    const skirtMat = new THREE.MeshStandardMaterial({ color: 0xc8bfa8, roughness: 0.65 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x768091, roughness: 0.4, metalness: 0.65 });
+    const graniteMat = new THREE.MeshStandardMaterial({ color: 0x2c3236, roughness: 0.45, metalness: 0.1 });
+
+    const hits = [];
+    function box(w, h, d, mat, x, y, z, parent = scene, cast = true) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        typeof mat === "number" ? new THREE.MeshStandardMaterial({ color: mat, roughness: 0.8 }) : mat
+      );
+      m.position.set(x, y, z);
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+    function tag(obj, key) {
+      obj.traverse((o) => {
+        if (o.isMesh) {
+          o.userData.spot = key;
+          hits.push(o);
+        }
+      });
+    }
+
+    // Lighting (Day + Night toggleable)
+    const hemi = new THREE.HemisphereLight(0xf6f9ff, 0xc9bca5, 0.72);
+    scene.add(hemi);
+
+    const winLight = new THREE.DirectionalLight(0xfff5e4, 0.9);
+    winLight.position.set(1.9, 2.2, -1.5);
+    winLight.castShadow = true;
+    winLight.shadow.mapSize.set(1024, 1024);
+    winLight.shadow.bias = -0.0005;
+    Object.assign(winLight.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+    scene.add(winLight);
+
+    const tubeLight = new THREE.PointLight(0xf8fbff, 0.55, 8, 1.6);
+    tubeLight.position.set(3.65, 2.5, 1.95);
+    tubeLight.castShadow = true;
+    tubeLight.shadow.bias = -0.001;
+    scene.add(tubeLight);
+
+    const tubeLight2 = new THREE.PointLight(0xf8fbff, 0.55, 8, 1.6);
+    tubeLight2.position.set(3.65, 2.5, 3.25);
+    scene.add(tubeLight2);
+
+    const washLight = new THREE.PointLight(0xfff3de, 0.45, 4);
+    washLight.position.set(0.35, 2.3, 2.75);
+    scene.add(washLight);
+
+    const laptopGlow = new THREE.PointLight(0x68b5ff, 0.25, 2.2);
+    laptopGlow.position.set(3.75, 1.05, 2.9);
+    scene.add(laptopGlow);
+
+    // Room shell: 4.2m (X) x 2.8m (Y) x 5.0m (Z)
+    const floorMat = new THREE.MeshStandardMaterial({ map: makeTileTex(), roughness: 0.32, metalness: 0.05 });
+    box(4.2, 0.1, 5.0, floorMat, 2.1, -0.05, 2.5, scene, false);
+    box(4.2, 0.1, 5.0, 0xf6f4ee, 2.1, 2.85, 2.5, scene, false);
+
+    // Right wall (X = 4.2, beds & desks) + floating ceiling beam + two LED tube lights
+    box(0.1, 2.8, 5.0, wallMat, 4.25, 1.4, 2.5, scene, false);
+    box(0.35, 0.38, 5.0, wallMat, 4.02, 2.61, 2.5, scene, false); // upper floating beam
+    box(0.03, 0.09, 5.0, skirtMat, 4.185, 0.045, 2.5, scene, false);
+    // Structural pillar between Bed 1 alcove and Satish's bed
+    box(0.36, 2.8, 0.36, wallMat, 4.02, 1.4, 1.42, scene, true);
+    // Two LED Tube lights mounted side-by-side on the floating beam face
+    const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 1.25 });
+    box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 1.95, scene, false);
+    box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 3.25, scene, false);
+
+    // Entrance wall (Z = 5.0, 4.2m wide) with Door on the right (X = 0.65..1.55)
+    // Wait: looking from inside toward entrance (Z=5), door is on the right side of the 4.2m wall!
+    // In our coords: X=0 is left wall (wardrobes/washroom), X=4.2 is right wall (beds).
+    // From inside looking toward Z=5, X=0 is on the RIGHT and X=4.2 is on the LEFT!
+    // That matches Photo 8 perfectly: beds on left of photo (X=4.2), door on right of photo (X~0.85)!
+    box(2.75, 2.8, 0.1, wallMat, 2.825, 1.4, 5.05, scene, false); // wall left of door (X=1.45..4.2)
+    box(0.55, 2.8, 0.1, wallMat, 0.275, 1.4, 5.05, scene, false); // narrow wall right of door (X=0..0.55)
+    box(0.92, 0.28, 0.1, wallMat, 1.0, 2.66, 5.05, scene, false); // above transom
+    box(2.75, 0.09, 0.02, skirtMat, 2.825, 0.045, 4.99, scene, false);
+    // Electrical switchboards along 4.2m wall (Photo 8)
+    [2.1, 2.8, 3.55].forEach((sx) => box(0.18, 0.08, 0.02, 0xfafafa, sx, 0.88, 4.99, scene, false));
+    box(0.24, 0.32, 0.04, 0xe8e8e4, 1.68, 2.35, 4.98, scene, false); // distribution box
+
+    // Entrance Door (X=0.55..1.45, Z=4.98)
+    const doorGrp = new THREE.Group();
+    scene.add(doorGrp);
+    box(0.92, 2.52, 0.08, 0x262e35, 1.0, 1.26, 4.98, doorGrp); // frame
+    box(0.84, 2.04, 0.05, 0x3b444c, 1.0, 1.02, 4.96, doorGrp); // leaf
+    const transomMat = new THREE.MeshStandardMaterial({ color: 0xd9c2a3, emissive: 0x553b20, emissiveIntensity: 0.35, roughness: 0.25 });
+    box(0.82, 0.38, 0.03, transomMat, 1.0, 2.28, 4.96, doorGrp, false); // frosted transom
+    box(0.16, 0.035, 0.06, 0xd0d4da, 1.32, 1.04, 4.91, doorGrp); // handle
+    tag(doorGrp, "door");
+
+    // Left wall (X = 0):
+    // 1. Entrance Wardrobe Niche (Z = 3.95..5.0)
+    box(0.1, 2.8, 5.0, wallMat, -0.05, 1.4, 2.5, scene, false);
+    // 2. Washroom & Bathroom Block (Z = 2.02..3.48, jutting to X = 0.85)
+    box(0.85, 2.8, 0.2, wallMat, 0.425, 1.4, 3.48, scene, true); // bathroom side wall
+    box(0.85, 2.8, 0.2, wallMat, 0.425, 1.4, 2.02, scene, true); // washroom side wall
+    box(0.85, 0.65, 1.26, wallMat, 0.425, 2.475, 2.75, scene, true); // lintel above doorway
+    // Granite doorway trim + dark floor + sink + mirror + left/right doors inside alcove
+    box(0.06, 2.15, 0.06, graniteMat, 0.84, 1.075, 3.38, scene, false);
+    box(0.06, 2.15, 0.06, graniteMat, 0.84, 1.075, 2.12, scene, false);
+    box(0.82, 0.02, 1.22, graniteMat, 0.42, 0.01, 2.75, scene, false);
+    // Bathroom door (left) & Washroom door (right) visible on either side of sink
+    box(0.48, 2.05, 0.04, 0x3b525a, 0.48, 1.025, 3.35, scene, false);
+    box(0.06, 0.12, 0.03, 0xd0d4da, 0.62, 1.02, 3.32, scene, false); // bathroom handle
+    box(0.48, 2.05, 0.04, 0x3b525a, 0.48, 1.025, 2.15, scene, false);
+    box(0.06, 0.12, 0.03, 0xd0d4da, 0.62, 1.02, 2.18, scene, false); // washroom handle
+    box(0.32, 0.04, 0.52, graniteMat, 0.18, 0.82, 2.75, scene, false); // counter
+    box(0.24, 0.14, 0.36, 0xfafafa, 0.2, 0.91, 2.75, scene, false); // sink basin
+    box(0.02, 0.48, 0.36, new THREE.MeshStandardMaterial({ color: 0xcfd9e2, roughness: 0.1, metalness: 0.85 }), 0.04, 1.55, 2.75, scene, false); // mirror
+    // Doormat
+    box(0.38, 0.015, 0.56, 0x6b2727, 1.08, 0.008, 2.75, scene, false);
+    // Split AC above washroom doorway
+    const acGrp = new THREE.Group();
+    scene.add(acGrp);
+    box(0.22, 0.28, 0.92, 0xf3f4f6, 0.84, 2.48, 2.75, acGrp);
+    box(0.02, 0.05, 0.84, 0xcbd5e1, 0.95, 2.38, 2.75, acGrp, false);
+    tag(acGrp, "washroom");
+    // Washroom switchboard
+    box(0.02, 0.08, 0.18, 0xfafafa, 0.86, 1.25, 2.02, scene, false);
+
+    // Window Wall (Z = 0)
+    // Window opening: X = 1.1..2.85, Y = 1.05..2.35
+    box(1.1, 2.8, 0.1, wallMat, 0.55, 1.4, -0.05, scene, false);
+    box(1.35, 2.8, 0.1, wallMat, 3.525, 1.4, -0.05, scene, false);
+    box(1.75, 1.05, 0.1, wallMat, 1.975, 0.525, -0.05, scene, false);
+    box(1.75, 0.45, 0.1, wallMat, 1.975, 2.575, -0.05, scene, false);
+    box(4.2, 0.09, 0.02, skirtMat, 2.1, 0.045, 0.01, scene, false);
+
+    // Window sky backdrop (clean day/night gradient, no fake mountains)
+    let winBackdropMat = new THREE.MeshBasicMaterial({ map: makeWindowSkyTex(false) });
+    const winBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), winBackdropMat);
+    winBackdrop.position.set(1.975, 1.7, -0.22);
+    scene.add(winBackdrop);
+
+    // Window security grill + frame
+    for (let i = 0; i <= 5; i++) box(0.015, 1.3, 0.015, 0x22262a, 1.12 + i * 0.34, 1.7, -0.01, scene, false);
+    [1.35, 1.7, 2.05].forEach((gy) => box(1.72, 0.015, 0.015, 0x22262a, 1.975, gy, -0.01, scene, false));
+
+    // Polka-dot curtains + rod
+    const curtainMat = new THREE.MeshStandardMaterial({ map: makeCurtainTex(), roughness: 0.88 });
+    box(2.2, 0.03, 0.03, 0x262626, 1.95, 2.38, 0.06, scene, false);
+    box(0.55, 1.45, 0.05, curtainMat, 1.25, 1.65, 0.07, scene, true);
+    box(0.55, 1.45, 0.05, curtainMat, 2.65, 1.65, 0.07, scene, true);
+
+    // Ceiling Fan
+    const fan = new THREE.Group();
+    fan.position.set(2.1, 2.58, 2.5);
+    scene.add(fan);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 18), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 }));
+    fan.add(hub);
+    for (let i = 0; i < 3; i++) {
+      const a = i * ((Math.PI * 2) / 3);
+      const blade = box(0.62, 0.015, 0.12, 0xf1f5f9, Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38, fan, true);
+      blade.rotation.y = -a;
+    }
+    box(0.03, 0.22, 0.03, 0xd1d5db, 2.1, 2.7, 2.5, scene, false);
+
+    // 3 Wardrobes (clean, no hanging clothes or bags)
+    function makeWardrobe(x, z, rotY, key) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+      box(0.56, 1.88, 0.84, woodMat, 0, 1.0, 0, g);
+      // Legs
+      [[-0.23, -0.37], [0.23, -0.37], [-0.23, 0.37], [0.23, 0.37]].forEach(([lx, lz]) =>
+        box(0.04, 0.06, 0.04, steelMat, lx, 0.03, lz, g)
+      );
+      // Door seam & circular keyholes
+      box(0.01, 1.84, 0.01, 0x7c5d36, 0.285, 1.0, 0, g, false);
+      box(0.01, 0.04, 0.04, 0xe5e7eb, 0.286, 0.98, -0.05, g, false);
+      box(0.01, 0.04, 0.04, 0xe5e7eb, 0.286, 0.98, 0.05, g, false);
+      if (key) tag(g, key);
+      return g;
+    }
+
+    // Isolated Wardrobe 1 in entrance niche (X=0.29, Z=4.45)
+    makeWardrobe(0.29, 4.45, 0, null);
+
+    // Two nearby wardrobes outside the washroom/bathroom corner, aligned flush with X=0.85 wall face
+    makeWardrobe(0.57, 1.48, 0, "wardrobe"); // Satish's Wardrobe 2 (opposite middle bed)
+    makeWardrobe(0.57, 0.62, 0, null);       // Wardrobe 3 (beside Wardrobe 2)
+
+    // 3 Beds along right wall (X = 4.2)
+    function makeBed(z, sheetMat, blanketMat, hasPillow, key) {
+      const g = new THREE.Group();
+      scene.add(g);
+      box(1.94, 0.32, 0.92, woodMat, 3.21, 0.16, z, g); // wooden base
+      box(1.9, 0.16, 0.88, sheetMat, 3.21, 0.4, z, g); // mattress
+      box(0.05, 0.88, 0.92, darkWoodMat, 4.16, 0.54, z, g); // headboard
+      if (hasPillow) box(0.32, 0.1, 0.52, 0xe7e2d8, 3.92, 0.53, z, g);
+      if (blanketMat) box(1.18, 0.035, 0.86, blanketMat, 2.88, 0.495, z, g);
+      if (key) tag(g, key);
+      return g;
+    }
+
+    const satishSheetMat = new THREE.MeshStandardMaterial({ map: makeSatishSheetTex(), roughness: 0.88 });
+    const plaidMat = new THREE.MeshStandardMaterial({ map: makePlaidTex(), roughness: 0.9 });
+    makeBed(0.56, new THREE.MeshStandardMaterial({ color: 0x3b4e5a, roughness: 0.88 }), null, true, null); // Bed 1 (window alcove)
+    makeBed(2.12, satishSheetMat, plaidMat, true, "desk"); // Bed 2 (Satish's middle bed)
+    makeBed(3.88, new THREE.MeshStandardMaterial({ color: 0x821e33, roughness: 0.85 }), null, false, null); // Bed 3 (maroon)
+
+    // 3 Study Desks + Chairs
+    function makeDesk(z, width, chairColor, isSatishDesk) {
+      const g = new THREE.Group();
+      scene.add(g);
+      box(0.52, 0.04, width, woodMat, 3.92, 0.74, z, g); // desktop
+      box(0.46, 0.11, width - 0.06, darkWoodMat, 3.92, 0.665, z, g); // apron/drawer
+      [[-0.22, -width / 2 + 0.04], [0.22, -width / 2 + 0.04], [-0.22, width / 2 - 0.04], [0.22, width / 2 - 0.04]].forEach(([dx, dz]) =>
+        box(0.035, 0.72, 0.035, steelMat, 3.92 + dx, 0.36, z + dz, g)
+      );
+      // Chair
+      const cMat = new THREE.MeshStandardMaterial({ color: chairColor, roughness: 0.55 });
+      box(0.4, 0.045, 0.4, cMat, 3.36, 0.45, z, g);
+      box(0.045, 0.44, 0.4, cMat, 3.18, 0.68, z, g);
+      [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]].forEach(([cx, cz]) =>
+        box(0.025, 0.43, 0.025, steelMat, 3.36 + cx, 0.215, z + cz, g)
+      );
+      if (isSatishDesk) {
+        // Chair cushion
+        box(0.06, 0.36, 0.32, satishSheetMat, 3.22, 0.68, z, g);
+        // White power socket on wall
+        box(0.02, 0.14, 0.14, 0xfafafa, 4.18, 0.88, z - 0.36, g, false);
+        // Open Laptop showing code
+        box(0.24, 0.015, 0.33, 0x1e222b, 3.88, 0.77, z, g);
+        const lid = box(0.012, 0.22, 0.33, 0x1e222b, 3.99, 0.88, z, g);
+        lid.rotation.z = -0.22;
+        const scrCanvas = document.createElement("canvas");
+        scrCanvas.width = 256; scrCanvas.height = 160;
+        const sg = scrCanvas.getContext("2d");
+        sg.fillStyle = "#0b1220"; sg.fillRect(0, 0, 256, 160);
+        sg.fillStyle = "#38bdf8"; sg.font = "14px monospace";
+        sg.fillText("satish@nst:~/AI-For-Beginners", 10, 24);
+        sg.fillStyle = "#34d399";
+        sg.fillText("$ python3 -m unittest", 10, 50);
+        sg.fillStyle = "#e2e8f0";
+        sg.fillText("Ran 14 tests in 0.001s (OK)", 10, 74);
+        sg.fillStyle = "#fbbf24";
+        sg.fillText("PR #103-#112 Ready", 10, 102);
+        const scrTex = new THREE.CanvasTexture(scrCanvas);
+        scrTex.encoding = THREE.sRGBEncoding;
+        const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: scrTex }));
+        scr.position.x = -0.007;
+        scr.rotation.y = -Math.PI / 2;
+        lid.add(scr);
+        tag(g, "desk");
+      }
+      return g;
+    }
+
+    makeDesk(1.14, 0.56, 0x1a1d23, false); // Desk 1
+    makeDesk(2.92, 0.88, 0xf3f4f6, true);  // Desk 2 (Satish's white chair + laptop)
+    makeDesk(4.62, 0.72, 0x1a1d23, false); // Desk 3 (by entrance wall)
+
+    // Hotspot Markers
+    const markers = [];
+    Object.keys(SPOTS).forEach((k) => {
+      const sp = SPOTS[k];
+      if (!sp.m) return;
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 18, 14),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      m.position.set(...sp.m);
+      m.userData.spot = k;
+      scene.add(m);
+      hits.push(m);
+      markers.push(m);
+    });
+
+    // Day / Night Toggle
+    let isNight = false;
+    const themeBtn = $("theme-toggle");
+    function applyLighting() {
+      if (isNight) {
+        scene.background.setHex(0x0b1220);
+        hemi.intensity = 0.25;
+        winLight.intensity = 0.08;
+        tubeLight.intensity = 0.72;
+        tubeLight2.intensity = 0.72;
+        tubeMat.emissiveIntensity = 1.6;
+        washLight.intensity = 0.55;
+        laptopGlow.intensity = 0.5;
+        transomMat.emissiveIntensity = 0.15;
+        winBackdropMat.map = makeWindowSkyTex(true);
+        winBackdropMat.needsUpdate = true;
+        themeBtn.textContent = "Day Mode";
+        themeBtn.classList.add("active");
+      } else {
+        scene.background.setHex(0xcfd8e3);
+        hemi.intensity = 0.75;
+        winLight.intensity = 0.95;
+        tubeLight.intensity = 0.45;
+        tubeLight2.intensity = 0.45;
+        tubeMat.emissiveIntensity = 1.0;
+        washLight.intensity = 0.4;
+        laptopGlow.intensity = 0.2;
+        transomMat.emissiveIntensity = 0.35;
+        winBackdropMat.map = makeWindowSkyTex(false);
+        winBackdropMat.needsUpdate = true;
+        themeBtn.textContent = "Night Mode";
+        themeBtn.classList.remove("active");
+      }
+    }
+    themeBtn.addEventListener("click", () => {
+      isNight = !isNight;
+      applyLighting();
+    });
+
+    // Camera & Free-Walk Controls
+    let cur = "overview";
+    const tp = new THREE.Vector3(...SPOTS.overview.p);
+    const tl = new THREE.Vector3(...SPOTS.overview.l);
+    const cp = tp.clone();
+    const cl = tl.clone();
+
+    const me = { x: 1.9, z: 4.35 };
+    const keys = {};
+    let yaw = 0.15, pitch = -0.1, last = 0;
+
+    function updateLook() {
+      tp.set(me.x, 1.58, me.z);
+      tl.set(
+        me.x + Math.sin(yaw) * Math.cos(pitch),
+        1.58 + Math.sin(pitch),
+        me.z - Math.cos(yaw) * Math.cos(pitch)
+      );
+    }
+
+    function canWalk(x, z) {
+      const r = 0.28;
+      if (x < r || x > 4.2 - r || z < r || z > 5.0 - r) return false;
+      if (x < 0.95 && z > 1.8 && z < 3.65) return false; // washroom
+      if (x < 0.92 && z < 2.05) return false; // two wardrobes outside corner
+      if (x < 0.72 && z > 3.95) return false; // entrance wardrobe
+      if (x > 2.25 && (z < 1.05 || (z > 1.6 && z < 2.6) || (z > 3.35 && z < 4.38))) return false; // beds
+      return true;
+    }
+
+    function stepWalk(dt) {
+      const fwd = (keys.f ? 1 : 0) - (keys.b ? 1 : 0);
+      const strafe = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+      yaw += ((keys.tr ? 1 : 0) - (keys.tl ? 1 : 0)) * 1.6 * dt;
+      if (fwd || strafe) {
+        const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = 1.8 * dt;
+        const dx = (sy * fwd + cy * strafe) * sp;
+        const dz = (-cy * fwd + sy * strafe) * sp;
+        if (canWalk(me.x + dx, me.z)) me.x += dx;
+        if (canWalk(me.x, me.z + dz)) me.z += dz;
+      }
+      updateLook();
+    }
+
+    function go(key) {
+      cur = key;
+      const isExplore = key === "explore";
+      $("pad").hidden = !isExplore;
+      $("hint").style.display = isExplore ? "" : "none";
+
+      if (isExplore) {
+        updateLook();
+        $("info-card").hidden = true;
+      } else {
+        const sp = SPOTS[key];
+        tp.set(...sp.p);
+        tl.set(...sp.l);
+        $("info-title").textContent = sp.title;
+        $("info-body").textContent = sp.desc;
+        $("info-card").hidden = false;
+      }
+
+      nav.querySelectorAll(".tour-btn").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.k === key))
+      );
+    }
+
+    nav.addEventListener("click", (e) => {
+      if (e.target.dataset && e.target.dataset.k) go(e.target.dataset.k);
+    });
+
+    const KM = { w: "f", ArrowUp: "f", s: "b", ArrowDown: "b", a: "l", d: "r", ArrowLeft: "tl", ArrowRight: "tr" };
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") go("explore");
+      const d = KM[e.key];
+      if (d && !e.ctrlKey && !e.metaKey) {
+        if (cur !== "explore") go("explore");
+        keys[d] = 1;
+        e.preventDefault();
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      const d = KM[e.key];
+      if (d) keys[d] = 0;
+    });
+    document.querySelectorAll("#pad button").forEach((b) => {
+      const d = b.dataset.d;
+      b.addEventListener("pointerdown", (e) => {
+        if (cur !== "explore") go("explore");
+        keys[d] = 1;
+        b.setPointerCapture(e.pointerId);
+      });
+      ["pointerup", "pointercancel"].forEach((t) => b.addEventListener(t, () => (keys[d] = 0)));
+    });
+
+    const ray = new THREE.Raycaster(), pt = new THREE.Vector2(), tip = $("tip");
+    function pick(e) {
+      pt.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      ray.setFromCamera(pt, cam);
+      const hit = ray.intersectObjects(hits, false)[0];
+      return hit && hit.object.userData.spot;
+    }
+
+    let drag = null;
+    cv.addEventListener("pointerdown", (e) => {
+      drag = { x: e.clientX, y: e.clientY, yaw, pitch, mv: 0 };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointercancel", () => (drag = null));
+    cv.addEventListener("pointermove", (e) => {
+      if (drag) {
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.mv = Math.max(drag.mv, Math.abs(dx) + Math.abs(dy));
+        if (cur !== "explore" && drag.mv > 8) go("explore");
+        if (cur === "explore") {
+          yaw = drag.yaw - dx * 0.005;
+          pitch = Math.max(-1.0, Math.min(1.0, drag.pitch + dy * 0.004));
+        }
+      }
+      const k = pick(e);
+      cv.style.cursor = k ? "pointer" : drag ? "grabbing" : "grab";
+      if (k && SPOTS[k] && SPOTS[k].tip) {
+        tip.textContent = SPOTS[k].tip;
+        tip.style.display = "block";
+        tip.style.left = e.clientX + 12 + "px";
+        tip.style.top = e.clientY + 12 + "px";
+      } else {
+        tip.style.display = "none";
+      }
+    });
+    cv.addEventListener("pointerup", (e) => {
+      const prev = drag;
+      drag = null;
+      if (prev && prev.mv < 6) {
+        const k = pick(e);
+        if (k) go(k);
+      }
+    });
+
+    function resize() {
+      cam.fov = window.innerWidth < window.innerHeight ? 72 : 58;
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      cam.aspect = window.innerWidth / window.innerHeight;
+      cam.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+    go("overview");
+
+    function animate(t) {
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      if (cur === "explore") stepWalk(dt);
+      const lerpAlpha = cur === "explore" ? 0.28 : 0.08;
+      cp.lerp(tp, lerpAlpha);
+      cl.lerp(tl, lerpAlpha);
+      cam.position.copy(cp);
+      cam.lookAt(cl);
+
+      fan.rotation.y += 0.045;
+      const pulse = 1 + 0.18 * Math.sin(t / 280);
+      markers.forEach((m) => m.scale.setScalar(pulse));
+
+      renderer.render(scene, cam);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
