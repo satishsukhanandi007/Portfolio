@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070b12" />
+  <meta name="theme-color" content="#121418" />
   <meta name="color-scheme" content="dark" />
   <title>Satish Sukhanandi — AI &amp; ML Developer</title>
   <meta name="description" content="Portfolio of Satish Sukhanandi — 1st-Year B.Tech CSE (AI & ML) at Newton School of Technology, featuring S&AI open-source contributions, projects, and a live 3D hostel room stage." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Fixed 3D Hostel Room Background Stage -->
@@ -41,7 +41,7 @@
         <a href="#contact" class="nav__link">Contact</a>
       </nav>
       <button type="button" id="stage-theme" class="stage-pill" title="Toggle 3D room Day/Night lighting">Night Room</button>
-      <a href="room-tour.html" class="stage-pill" target="_blank" rel="noopener noreferrer">3D Free-Walk &nearr;</a>
+      <a href="room-tour.html" class="stage-pill">3D Free-Walk &nearr;</a>
       <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
         <span></span><span></span>
       </button>
@@ -53,7 +53,7 @@
       <a href="#education"><span class="mono-num">04</span>Education</a>
       <a href="#contribute"><span class="mono-num">+</span>Contribute</a>
       <a href="#contact"><span class="mono-num">05</span>Contact</a>
-      <a href="room-tour.html" target="_blank" rel="noopener noreferrer"><span class="mono-num">3D</span>Room Tour &nearr;</a>
+      <a href="room-tour.html"><span class="mono-num">3D</span>Room Tour &nearr;</a>
     </div>
   </header>
 
@@ -91,14 +91,18 @@
         </p>
         <div class="hero__actions" data-reveal="true" style="--d: 260ms">
           <a class="btn btn--solid magnetic" href="#work">See Projects &amp; PRs</a>
-          <a class="btn magnetic" href="room-tour.html" target="_blank" rel="noopener noreferrer">Launch 3D Room Tour &nearr;</a>
+          <a class="btn magnetic" href="room-tour.html">Launch 3D Room Tour &nearr;</a>
           <a class="btn magnetic" href="mailto:shyamsukhanandi007@gmail.com">Get in touch</a>
         </div>
       </div>
-      <div class="scroll-cue" aria-hidden="true">
-        <span>Scroll</span>
-        <i></i>
-      </div>
+      <!-- Center 2s Transparent Circular Bouncing Arrow (shows on every load/refresh) -->
+      <button type="button" id="scroll-guide" class="scroll-popup" hidden aria-label="Scroll down to explore">
+        <span class="scroll-popup__text">Scroll</span>
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 6l5 5 5-5" />
+          <path d="M7 13l5 5 5-5" />
+        </svg>
+      </button>
     </section>
 
     <!-- 01 About Me -->
@@ -143,7 +147,7 @@
                 <span>HTML5, CSS3 &amp; Three.js Interactive UI</span>
                 <div class="skill-links">
                   <a href="https://github.com/satishsukhanandi007/my-profile" target="_blank" rel="noopener noreferrer">my-profile Repo &nearr;</a>
-                  <a href="room-tour.html" target="_blank" rel="noopener noreferrer">3D Room Tour &nearr;</a>
+                  <a href="room-tour.html">3D Room Tour &nearr;</a>
                 </div>
               </li>
             </ul>
@@ -419,27 +423,105 @@
     </section>
 
     <!-- 05 Contact -->
-    <section id="contact" class="section section--center" data-hud="05" data-label="Contact">
-      <div class="content content--center">
-        <p class="eyebrow eyebrow--center" data-reveal="true"><span class="eyebrow__num">05</span>Contact</p>
-        <h2 class="title" data-reveal="true" style="--d: 80ms"><span class="title__in">Let&rsquo;s <span class="hl">Connect</span></span></h2>
-        <p class="body body--center" data-reveal="true" style="--d: 160ms">
-          You can reach me via email or connect on GitHub and LinkedIn.
-        </p>
-        <a class="email magnetic" href="mailto:shyamsukhanandi007@gmail.com" data-reveal="true" style="--d: 220ms">shyamsukhanandi007@gmail.com</a>
+    <section id="contact" class="section section--contact" data-hud="05" data-label="Contact">
+      <div class="contact-layout">
+        <!-- Left: Built-in Send Direct Message Box -->
+        <div class="contact-form-card" data-reveal="true">
+          <h3 class="contact-form__title">Send Direct Message</h3>
+          <form id="contact-form" class="contact-form" novalidate>
+            <div class="contact-form__row">
+              <label class="field">
+                <span>Your Name</span>
+                <input type="text" name="name" placeholder="E.g. " required />
+              </label>
+              <label class="field">
+                <span>Your Email</span>
+                <input type="email" name="email" placeholder="alex@domain.com" required />
+              </label>
+            </div>
+            <label class="field">
+              <span>Topic / Subject</span>
+              <input type="text" name="subject" placeholder="Internship / Open-Source / Collaboration" required />
+            </label>
+            <label class="field">
+              <span>Message</span>
+              <textarea name="message" rows="4" placeholder="Hi Satish, I wanted to reach out regarding..." required></textarea>
+            </label>
+            <button type="submit" class="btn btn--solid contact-submit magnetic">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+              <span>Send to shyamsukhanandi007@gmail.com</span>
+            </button>
+            <p id="form-status" class="form-status" aria-live="polite"></p>
+          </form>
+        </div>
 
-        <div class="socials" data-reveal="true" style="--d: 280ms">
-          <div class="contact-chip">
-            <a href="mailto:shyamsukhanandi007@gmail.com">Email</a>
-            <button type="button" class="copy-btn" data-copy="shyamsukhanandi007@gmail.com">Copy</button>
-          </div>
-          <div class="contact-chip">
-            <a href="https://github.com/satishsukhanandi007" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <button type="button" class="copy-btn" data-copy="https://github.com/satishsukhanandi007">Copy</button>
-          </div>
-          <div class="contact-chip">
-            <a href="https://www.linkedin.com/in/satish-sukhanandi-49b432422" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <button type="button" class="copy-btn" data-copy="https://www.linkedin.com/in/satish-sukhanandi-49b432422">Copy</button>
+        <!-- Right: Intro + 3 Stacked Links with Icon Copy Buttons -->
+        <div class="contact-info" data-reveal="true" style="--d: 120ms">
+          <p class="eyebrow"><span class="eyebrow__num">05</span>Get In Touch</p>
+          <h2 class="title"><span class="title__in">Let&rsquo;s <span class="hl">Collaborate</span></span></h2>
+          <p class="body" style="margin-bottom: 24px">
+            Whether you are looking to collaborate on AI/ML projects, S&amp;AI open-source work, or internship opportunities, my inbox is always open.
+          </p>
+
+          <div class="contact-stack">
+            <div class="contact-row">
+              <a class="contact-row__main" href="mailto:shyamsukhanandi007@gmail.com">
+                <span class="contact-row__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 7l9 6 9-6" />
+                  </svg>
+                </span>
+                <span class="contact-row__text">
+                  <span class="contact-row__label">Professional Email</span>
+                  <span class="contact-row__val">shyamsukhanandi007@gmail.com</span>
+                </span>
+              </a>
+              <button type="button" class="copy-btn" data-copy="shyamsukhanandi007@gmail.com" aria-label="Copy email address" title="Copy email">
+                <svg class="icon-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
+                <svg class="icon-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5" /></svg>
+              </button>
+            </div>
+
+            <div class="contact-row">
+              <a class="contact-row__main" href="https://github.com/satishsukhanandi007" target="_blank" rel="noopener noreferrer">
+                <span class="contact-row__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22" />
+                  </svg>
+                </span>
+                <span class="contact-row__text">
+                  <span class="contact-row__label">GitHub Profile</span>
+                  <span class="contact-row__val">github.com/satishsukhanandi007</span>
+                </span>
+              </a>
+              <button type="button" class="copy-btn" data-copy="https://github.com/satishsukhanandi007" aria-label="Copy GitHub URL" title="Copy GitHub URL">
+                <svg class="icon-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
+                <svg class="icon-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5" /></svg>
+              </button>
+            </div>
+
+            <div class="contact-row">
+              <a class="contact-row__main" href="https://www.linkedin.com/in/satish-sukhanandi-49b432422" target="_blank" rel="noopener noreferrer">
+                <span class="contact-row__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
+                </span>
+                <span class="contact-row__text">
+                  <span class="contact-row__label">LinkedIn Network</span>
+                  <span class="contact-row__val">linkedin.com/in/satish-sukhanandi-49b432422</span>
+                </span>
+              </a>
+              <button type="button" class="copy-btn" data-copy="https://www.linkedin.com/in/satish-sukhanandi-49b432422" aria-label="Copy LinkedIn URL" title="Copy LinkedIn URL">
+                <svg class="icon-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
+                <svg class="icon-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5" /></svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -453,6 +535,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>

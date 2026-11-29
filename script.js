@@ -1,4 +1,8 @@
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.scrollTo(0, 0);
+
 document.addEventListener("DOMContentLoaded", () => {
+  window.scrollTo(0, 0);
   // 1. Preloader ("Tuning the room" 000 -> 100)
   const loader = document.getElementById("loader");
   const loaderPath = document.getElementById("loader-path");
@@ -72,39 +76,46 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     },
-    { threshold: 0.14 }
+    { threshold: 0.01, rootMargin: "0px 0px 100px 0px" }
   );
-  document.querySelectorAll("[data-reveal]").forEach((el) => revealObserver.observe(el));
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  revealEls.forEach((el) => revealObserver.observe(el));
 
-  // 5. HUD, Nav Active State & Scroll Progress
+  // 5. HUD, Nav Active State, Right Vertical Rail & Scroll Progress (viewport-midpoint tracking)
   const hudNum = document.getElementById("hud-num");
   const hudLabel = document.getElementById("hud-label");
   const progressBar = document.getElementById("progress-bar");
   const navLinks = document.querySelectorAll(".nav__link");
   const railLinks = document.querySelectorAll(".section-rail a");
-  const sections = document.querySelectorAll("[data-hud]");
+  const sections = Array.from(document.querySelectorAll("[data-hud]"));
+  let activeSectionId = "";
 
-  const hudObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const num = entry.target.getAttribute("data-hud");
-        const label = entry.target.getAttribute("data-label");
-        if (hudNum && num) hudNum.textContent = num;
-        if (hudLabel && label) hudLabel.textContent = label;
-        const id = entry.target.getAttribute("id");
-        navLinks.forEach((link) => {
-          const href = link.getAttribute("href");
-          link.classList.toggle("is-active", href === `#${id}` || (id === "sai-contributions" && href === "#work"));
-        });
-        railLinks.forEach((link) => {
-          link.classList.toggle("is-active", link.dataset.sec === id);
-        });
-      });
-    },
-    { threshold: 0.35 }
-  );
-  sections.forEach((sec) => hudObserver.observe(sec));
+  function updateActiveSection() {
+    const marker = window.innerHeight * 0.45;
+    let current = sections[0];
+    for (const sec of sections) {
+      if (sec.getBoundingClientRect().top <= marker) {
+        current = sec;
+      }
+    }
+    if (!current) return;
+    const id = current.getAttribute("id");
+    if (id === activeSectionId) return;
+    activeSectionId = id;
+
+    const num = current.getAttribute("data-hud");
+    const label = current.getAttribute("data-label");
+    if (hudNum && num) hudNum.textContent = num;
+    if (hudLabel && label) hudLabel.textContent = label;
+    navLinks.forEach((link) => {
+      const href = link.getAttribute("href");
+      link.classList.toggle("is-active", href === `#${id}` || (id === "sai-contributions" && href === "#work"));
+    });
+    railLinks.forEach((link) => {
+      link.classList.toggle("is-active", link.dataset.sec === id);
+    });
+  }
+  updateActiveSection();
 
   // Animated Stat Counters
   const countEls = document.querySelectorAll("[data-count]");
@@ -264,6 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (idx === activeShelfIdx || !shelfCard) return;
     activeShelfIdx = idx;
     const item = SHELF_ITEMS[idx];
+    if (window.__updateMacScreen) window.__updateMacScreen(item, idx, SHELF_ITEMS.length);
     shelfCard.style.animation = "none";
     void shelfCard.offsetWidth;
     shelfCard.style.animation = "";
@@ -295,6 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   renderShelf(0);
+  window.__stepShelf = (delta) =>
+    jumpToShelf((activeShelfIdx + delta + SHELF_ITEMS.length) % SHELF_ITEMS.length);
 
   // 7. Filterable PR Index
   const filterBtns = document.querySelectorAll(".filter-btn");
@@ -308,7 +322,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 8. Contact Copy Buttons
+  // 8. Contact Copy Icon Buttons & Direct Message Form
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const val = btn.dataset.copy;
@@ -323,15 +337,69 @@ document.addEventListener("DOMContentLoaded", () => {
         document.execCommand("copy");
         document.body.removeChild(tmp);
       }
-      const orig = btn.textContent;
-      btn.textContent = "Copied!";
       btn.classList.add("copied");
-      setTimeout(() => {
-        btn.textContent = orig;
-        btn.classList.remove("copied");
-      }, 1800);
+      setTimeout(() => btn.classList.remove("copied"), 1800);
     });
   });
+
+  const contactForm = document.getElementById("contact-form");
+  const formStatus = document.getElementById("form-status");
+  if (contactForm) {
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(contactForm);
+      const name = String(fd.get("name") || "").trim();
+      const email = String(fd.get("email") || "").trim();
+      const subject = String(fd.get("subject") || "").trim() || "Portfolio Inquiry";
+      const message = String(fd.get("message") || "").trim();
+      if (!name || !email || !message) {
+        if (formStatus) {
+          formStatus.style.color = "#dfb274";
+          formStatus.textContent = "Please fill in your name, email, and message.";
+        }
+        return;
+      }
+
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      const btnText = submitBtn ? submitBtn.querySelector("span") : null;
+      if (submitBtn) submitBtn.disabled = true;
+      if (btnText) btnText.textContent = "Sending message...";
+      if (formStatus) {
+        formStatus.style.color = "var(--muted)";
+        formStatus.textContent = "Delivering message...";
+      }
+
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=shyamsukhanandi007@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+      const mailtoUrl = `mailto:shyamsukhanandi007@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/shyamsukhanandi007@gmail.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ name, email, _subject: subject, message })
+        });
+        const data = await res.json();
+        if (res.ok && (data.success === "true" || data.success === true)) {
+          if (formStatus) {
+            formStatus.style.color = "var(--ok)";
+            formStatus.textContent = "Message sent! Satish will get back to you soon.";
+          }
+          contactForm.reset();
+        } else {
+          throw new Error("FormSubmit fallback");
+        }
+      } catch {
+        if (formStatus) {
+          formStatus.style.color = "#dfb274";
+          formStatus.innerHTML = `Opening mail draft... Or <a href="${gmailUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;color:var(--ink)">compose in Gmail &nearr;</a>`;
+        }
+        window.location.href = mailtoUrl;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (btnText) btnText.textContent = "Send to shyamsukhanandi007@gmail.com";
+      }
+    });
+  }
 
   // 9. Custom Cursor Ring & Magnetic Buttons (Desktop pointer)
   const cursorRing = document.getElementById("cursor-ring");
@@ -568,20 +636,20 @@ document.addEventListener("DOMContentLoaded", () => {
       scene.add(winLight);
 
       const tubeLight = new THREE.PointLight(0xf8fbff, 0.72, 8, 1.6);
-      tubeLight.position.set(3.65, 2.5, 1.95);
+      tubeLight.position.set(3.65, 2.5, 2.58);
       tubeLight.castShadow = true;
       tubeLight.shadow.bias = -0.001;
       scene.add(tubeLight);
 
       const tubeLight2 = new THREE.PointLight(0xf8fbff, 0.72, 8, 1.6);
-      tubeLight2.position.set(3.65, 2.5, 3.25);
+      tubeLight2.position.set(3.65, 2.5, 3.88);
       scene.add(tubeLight2);
 
       const washLight = new THREE.PointLight(0xfff3de, 0.55, 4);
       washLight.position.set(0.35, 2.3, 2.75);
       scene.add(washLight);
 
-      const laptopGlow = new THREE.PointLight(0x68b5ff, 0.5, 2.2);
+      const laptopGlow = new THREE.PointLight(0xdfb274, 0.5, 2.2);
       laptopGlow.position.set(3.75, 1.05, 2.9);
       scene.add(laptopGlow);
 
@@ -596,8 +664,8 @@ document.addEventListener("DOMContentLoaded", () => {
       box(0.03, 0.09, 5.0, skirtMat, 4.185, 0.045, 2.5, scene, false);
       box(0.36, 2.8, 0.28, wallMat, 4.02, 1.4, 1.56, scene, true);
       const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 1.6 });
-      box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 1.95, scene, false);
-      box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 3.25, scene, false);
+      box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 2.58, scene, false);
+      box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 3.88, scene, false);
 
       // Entrance wall + Door + Switchboards
       box(2.75, 2.8, 0.1, wallMat, 2.825, 1.4, 5.05, scene, false);
@@ -716,9 +784,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const certGrp = new THREE.Group();
       certGrp.position.set(4.18, 1.68, 2.60);
       scene.add(certGrp);
-      const certFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x38bdf8, emissiveIntensity: 0, roughness: 0.4 });
+      const certFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xdfb274, emissiveIntensity: 0, roughness: 0.4 });
       box(0.025, 0.56, 0.78, certFrameMat, 0.005, 0, 0, certGrp);
-      const certGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide });
+      const certGlowMat = new THREE.MeshBasicMaterial({ color: 0xdfb274, transparent: true, opacity: 0, side: THREE.DoubleSide });
       const certGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.62), certGlowMat);
       certGlow.position.set(-0.014, 0, 0);
       certGlow.rotation.y = -Math.PI / 2;
@@ -761,30 +829,78 @@ document.addEventListener("DOMContentLoaded", () => {
           box(0.02, 0.14, 0.14, 0xfafafa, 4.18, 0.88, z - 0.36, scene, false);
 
           const macGrp = new THREE.Group();
-          macGrp.position.set(3.88, 0.77, z - 0.07);
+          macGrp.position.set(3.86, 0.768, z - 0.10);
           scene.add(macGrp);
-          box(0.24, 0.015, 0.33, 0x1e222b, 0, 0, 0, macGrp);
-          const lid = box(0.012, 0.22, 0.33, 0x1e222b, 0.11, 0.11, 0, macGrp);
-          lid.rotation.z = -0.22;
+          const aluMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.65, roughness: 0.3 });
+          const keyMat = new THREE.MeshStandardMaterial({ color: 0x111622, roughness: 0.7 });
+          box(0.24, 0.012, 0.34, aluMat, 0, 0, 0, macGrp);                  // sleek aluminum base
+          const kbMesh = box(0.11, 0.003, 0.28, keyMat, 0.025, 0.007, 0, macGrp, false);   // keyboard recess
+          box(0.075, 0.002, 0.12, 0x374151, -0.07, 0.007, 0, macGrp, false); // trackpad
+
+          const lid = new THREE.Group();
+          lid.position.set(0.11, 0.006, 0);
+          lid.rotation.z = -0.24;
+          macGrp.add(lid);
+          const lidBack = box(0.009, 0.225, 0.34, aluMat, 0, 0.112, 0, lid);               // aluminum back lid
+          const lidBezel = box(0.004, 0.215, 0.33, 0x090d16, -0.005, 0.112, 0, lid, false); // glass bezel
+
           const scrCanvas = document.createElement("canvas");
-          scrCanvas.width = 256; scrCanvas.height = 160;
+          scrCanvas.width = 512; scrCanvas.height = 320;
           const sg = scrCanvas.getContext("2d");
-          sg.fillStyle = "#0b1220"; sg.fillRect(0, 0, 256, 160);
-          sg.fillStyle = "#38bdf8"; sg.font = "14px monospace";
-          sg.fillText("satish@nst:~/AI-For-Beginners", 10, 24);
-          sg.fillStyle = "#34d399";
-          sg.fillText("$ python3 -m unittest", 10, 50);
-          sg.fillStyle = "#e2e8f0";
-          sg.fillText("Ran 14 tests in 0.001s (OK)", 10, 74);
-          sg.fillStyle = "#fbbf24";
-          sg.fillText("PR #103-#112 Ready", 10, 102);
           const scrTex = new THREE.CanvasTexture(scrCanvas);
           scrTex.encoding = THREE.sRGBEncoding;
-          const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: scrTex }));
-          scr.position.x = -0.007;
+
+          function drawMacScreen(item, idx = 0, total = 11) {
+            sg.fillStyle = "#0b0f17"; sg.fillRect(0, 0, 512, 320);
+            sg.fillStyle = "#181c24"; sg.fillRect(0, 0, 512, 34);
+            ["#f87171", "#fbbf24", "#4ade80"].forEach((c, ci) => {
+              sg.fillStyle = c;
+              sg.beginPath(); sg.arc(20 + ci * 18, 17, 5, 0, Math.PI * 2); sg.fill();
+            });
+            sg.fillStyle = "#9ca3af"; sg.font = "600 13px monospace";
+            sg.fillText(`satish@nst — ${String(idx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`, 84, 21);
+
+            const kicker = item ? item.kicker : "S&AI Open-Source • Python";
+            const title = item ? item.title : "AI-For-Beginners PRs #103-#112";
+            const stack = item ? item.stack : "Python 3 • unittest • GitHub";
+
+            sg.fillStyle = "#dfb274"; sg.font = "600 15px monospace";
+            sg.fillText(kicker.slice(0, 46), 24, 72);
+
+            sg.fillStyle = "#f5f2eb"; sg.font = "700 24px sans-serif";
+            const words = title.split(" ");
+            let line = "", y = 116;
+            words.forEach((w) => {
+              const test = line + w + " ";
+              if (sg.measureText(test).width > 455) {
+                sg.fillText(line, 24, y);
+                y += 32; line = w + " ";
+              } else line = test;
+            });
+            sg.fillText(line, 24, y);
+
+            sg.fillStyle = "#5ee08a"; sg.font = "500 14px monospace";
+            sg.fillText("$ python3 -m unittest  [OK]", 24, 224);
+            sg.fillStyle = "#94a3b8"; sg.font = "400 13px monospace";
+            sg.fillText(stack.slice(0, 54), 24, 256);
+            scrTex.needsUpdate = true;
+          }
+          drawMacScreen(SHELF_ITEMS[0], 0, SHELF_ITEMS.length);
+          window.__updateMacScreen = drawMacScreen;
+
+          const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.195), new THREE.MeshBasicMaterial({ map: scrTex }));
+          scr.position.set(-0.008, 0.114, 0);
           scr.rotation.y = -Math.PI / 2;
           lid.add(scr);
-          tagStage(macGrp, "#sai-contributions", null, "MacBook • View S&AI PRs");
+          tagStage(macGrp, "#sai-contributions", null, "MacBook • Live S&AI PR Preview");
+          [scr, lidBack, lidBezel].forEach((o) => {
+            o.userData.targetId = null;
+            o.userData.tip = "Screen • Next Contribution →";
+            o.userData.onClick = () => window.__stepShelf && window.__stepShelf(1);
+          });
+          kbMesh.userData.targetId = null;
+          kbMesh.userData.tip = "Keyboard • Previous Contribution ←";
+          kbMesh.userData.onClick = () => window.__stepShelf && window.__stepShelf(-1);
 
           const bookGrp = new THREE.Group();
           bookGrp.position.set(3.88, 0.776, z + 0.27);
@@ -864,7 +980,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const stageTip = document.getElementById("stage-tip");
       let mouseNX = 0, mouseNY = 0;
       const isUiTarget = (el) =>
-        Boolean(el && el.closest("a, button, .exp__card, .shelf-card, .shelf-rail, .section-rail, .pr-grid, .roles, .stats, .contact-chip, .header"));
+        Boolean(el && el.closest("a, button, input, textarea, .contact-form-card, .contact-row, .exp__card, .shelf-card, .shelf-rail, .section-rail, .pr-grid, .roles, .stats, .header"));
 
       window.addEventListener("pointermove", (e) => {
         mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -897,6 +1013,10 @@ document.addEventListener("DOMContentLoaded", () => {
         stageRay.setFromCamera(stagePt, cam);
         const hit = stageRay.intersectObjects(stageHits, false)[0];
         if (hit) {
+          if (hit.object.userData.onClick) {
+            hit.object.userData.onClick();
+            return;
+          }
           if (hit.object.userData.openUrl) {
             window.open(hit.object.userData.openUrl, "_blank", "noopener,noreferrer");
           }
@@ -925,14 +1045,18 @@ document.addEventListener("DOMContentLoaded", () => {
           cam.lookAt(cl);
           fan.rotation.y += 0.04;
 
-          const eduActive = seg > 3.5 && seg <= 4.75;
+          const workActive = activeSectionId === "work" || activeSectionId === "sai-contributions";
+          const eduActive = activeSectionId === "education";
           const po = window.__popObjs;
           if (po) {
             const t = performance.now() * 0.0025;
-            const macPop = seg >= 1.8 && seg <= 3.5 ? 1.3 : 1.0;
+            const macPop = workActive ? 1.12 : 1.0;
             const certPop = eduActive ? 1.65 : 1.0;
             const bookPop = eduActive ? 1.25 : 1.0;
             po.macGrp.scale.lerp(new THREE.Vector3(macPop, macPop, macPop), 0.1);
+            po.macGrp.rotation.y += ((workActive ? -0.18 : 0) - po.macGrp.rotation.y) * 0.08;
+            laptopGlow.intensity += ((workActive ? 0.85 : 0.45) - laptopGlow.intensity) * 0.1;
+
             po.certGrp.scale.lerp(new THREE.Vector3(certPop, certPop, certPop), 0.1);
             po.bookGrp.scale.lerp(new THREE.Vector3(bookPop, bookPop, bookPop), 0.1);
 
@@ -952,8 +1076,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const scrollGuide = document.getElementById("scroll-guide");
+  let guideDismissed = false;
+
+  function dismissGuide() {
+    if (!scrollGuide || guideDismissed) return;
+    guideDismissed = true;
+    scrollGuide.classList.add("is-dismissed");
+    setTimeout(() => { scrollGuide.hidden = true; }, 450);
+  }
+
+  if (scrollGuide) {
+    setTimeout(() => {
+      if (!guideDismissed) {
+        scrollGuide.hidden = false;
+        setTimeout(dismissGuide, 2000);
+      }
+    }, 650);
+    scrollGuide.addEventListener("click", () => {
+      dismissGuide();
+      const aboutEl = document.getElementById("about");
+      if (aboutEl) {
+        if (lenis) lenis.scrollTo(aboutEl, { offset: 0 });
+        else aboutEl.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
+
   // Main scroll/animation loop (Progress bar + Shelf + 3D Stage)
   const loop = () => {
+    if (scrollGuide && !guideDismissed && window.scrollY > 40) {
+      dismissGuide();
+    }
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const frac = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     if (progressBar) progressBar.style.transform = `scaleX(${frac})`;
@@ -965,7 +1119,13 @@ document.addEventListener("DOMContentLoaded", () => {
       renderShelf(idx);
     }
 
+    updateActiveSection();
     if (roomStage) roomStage.update(frac);
+    revealEls.forEach((el) => {
+      if (!el.classList.contains("is-in") && el.getBoundingClientRect().top < window.innerHeight + 60) {
+        el.classList.add("is-in");
+      }
+    });
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

@@ -91,6 +91,109 @@
     #info-card a { color: var(--accent); font-weight: 600; text-decoration: none; }
     #info-card a:hover { text-decoration: underline; }
 
+    /* 3D-Flipping Contributions Box (when Laptop is clicked) */
+    .contrib-box {
+      perspective: 1200px;
+      width: 100%;
+      height: 255px;
+    }
+    .contrib-box[hidden] { display: none; }
+    .contrib-flip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .contrib-box.is-flipped .contrib-flip {
+      transform: rotateY(180deg);
+    }
+    .contrib-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 0.95rem 1.15rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+    .contrib-face--back {
+      transform: rotateY(180deg);
+    }
+    .contrib-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .contrib-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--muted);
+    }
+    .contrib-step button {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .contrib-step button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .contrib-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0.25rem 0;
+    }
+    .contrib-brief, .contrib-details {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      overflow-y: auto;
+    }
+    .contrib-details p { margin-bottom: 0.3rem; }
+    .contrib-details strong { color: var(--text); }
+    .contrib-details code {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 0.08rem 0.3rem;
+      border-radius: 4px;
+    }
+    .contrib-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.55rem;
+    }
+    .contrib-link {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .contrib-link:hover { text-decoration: underline; }
+
     .tour-nav {
       display: flex;
       flex-wrap: wrap;
@@ -167,7 +270,6 @@
   <div class="topbar">
     <div class="title-pill">
       <h1>3D Hostel Room Tour</h1>
-      <p>3-Sharing Room &bull; 4.2m &times; 5.0m &times; 2.8m</p>
     </div>
     <div class="controls-pill">
       <button type="button" id="theme-toggle" class="btn-ui">Night Mode</button>
@@ -179,6 +281,43 @@
     <section id="info-card" hidden aria-live="polite">
       <h2 id="info-title"></h2>
       <p id="info-body"></p>
+    </section>
+    <section id="contrib-box" class="contrib-box" hidden aria-live="polite" aria-label="Contributions showcase">
+      <div class="contrib-flip" id="contrib-flip">
+        <div class="contrib-face contrib-face--front">
+          <div class="contrib-top">
+            <span id="cf-kicker"></span>
+            <span class="contrib-step">
+              <button type="button" class="c-prev" aria-label="Previous contribution">&larr;</button>
+              <span class="c-count">01 / 11</span>
+              <button type="button" class="c-next" aria-label="Next contribution">&rarr;</button>
+            </span>
+          </div>
+          <div>
+            <h2 class="contrib-title" id="cf-title"></h2>
+            <p class="contrib-brief" id="cf-brief"></p>
+          </div>
+          <div class="contrib-actions">
+            <a id="cf-link" class="contrib-link" href="#" target="_blank" rel="noopener noreferrer">View PR &nearr;</a>
+            <button type="button" id="contrib-flip-btn" class="btn-ui active">View Details &rarr;</button>
+          </div>
+        </div>
+        <div class="contrib-face contrib-face--back">
+          <div class="contrib-top">
+            <span id="cb-kicker"></span>
+            <span class="contrib-step">
+              <button type="button" class="c-prev" aria-label="Previous contribution">&larr;</button>
+              <span class="c-count">01 / 11</span>
+              <button type="button" class="c-next" aria-label="Next contribution">&rarr;</button>
+            </span>
+          </div>
+          <div class="contrib-details" id="cb-details"></div>
+          <div class="contrib-actions">
+            <a id="cb-link" class="contrib-link" href="#" target="_blank" rel="noopener noreferrer">Open Contribution &nearr;</a>
+            <button type="button" id="contrib-unflip-btn" class="btn-ui">&larr; Back</button>
+          </div>
+        </div>
+      </div>
     </section>
     <p class="hint" id="hint">Drag to look around &bull; Walk with W A S D / Arrow keys / Pad &bull; Click glowing markers or Tour Stops</p>
     <nav class="tour-nav" id="tour-nav" aria-label="Room Tour Stops"></nav>
@@ -216,8 +355,8 @@
         label: "Wardrobe -> About",
         title: "About Me — Satish Sukhanandi",
         desc: "I am a 1st-year B.Tech student in CSE (AI &amp; ML) at Newton School of Technology. My focus is Python development and foundational AI &amp; ML concepts through S&amp;AI open-source contributions, aiming to grow into AI &amp; ML engineering roles.",
-        p: [2.2, 1.35, 1.48],
-        l: [0.55, 1.25, 1.48],
+        p: [1.82, 1.24, 1.48],
+        l: [0.35, 1.14, 1.48],
         m: [0.95, 2.08, 1.48],
         tip: "Wardrobe -> Open About Me"
       },
@@ -468,13 +607,13 @@
     scene.add(winLight);
 
     const tubeLight = new THREE.PointLight(0xf8fbff, 0.55, 8, 1.6);
-    tubeLight.position.set(3.65, 2.5, 1.95);
+    tubeLight.position.set(3.65, 2.5, 2.58);
     tubeLight.castShadow = true;
     tubeLight.shadow.bias = -0.001;
     scene.add(tubeLight);
 
     const tubeLight2 = new THREE.PointLight(0xf8fbff, 0.55, 8, 1.6);
-    tubeLight2.position.set(3.65, 2.5, 3.25);
+    tubeLight2.position.set(3.65, 2.5, 3.88);
     scene.add(tubeLight2);
 
     const washLight = new THREE.PointLight(0xfff3de, 0.45, 4);
@@ -496,10 +635,10 @@
     box(0.03, 0.09, 5.0, skirtMat, 4.185, 0.045, 2.5, scene, false);
     // Structural pillar between Desk 1 and Satish's bed
     box(0.36, 2.8, 0.28, wallMat, 4.02, 1.4, 1.56, scene, true);
-    // Two LED Tube lights mounted side-by-side on the floating beam face
+    // Two LED Tube lights mounted side-by-side on the floating beam face (clear of pillar at Z=1.42..1.70)
     const tubeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xeef6ff, emissiveIntensity: 1.25 });
-    box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 1.95, scene, false);
-    box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 3.25, scene, false);
+    box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 2.58, scene, false);
+    box(0.035, 0.04, 1.15, tubeMat, 3.83, 2.54, 3.88, scene, false);
 
     // Entrance wall (Z = 5.0, 4.2m wide) with Door on the right (X = 0.65..1.55)
     // Wait: looking from inside toward entrance (Z=5), door is on the right side of the 4.2m wall!
@@ -611,7 +750,132 @@
     makeWardrobe(0.29, 4.45, 0, null);
 
     // Two nearby wardrobes outside the washroom/bathroom corner, aligned flush with X=0.85 wall face
-    makeWardrobe(0.57, 1.48, 0, "about"); // Satish's Wardrobe 2 (opposite middle bed -> About Me)
+    // Satish's Wardrobe 2 (opposite middle bed -> opens to reveal About Me card inside)
+    const wardrobeDoors = [];
+    let wardrobeOpen = 0;
+
+    function makeAboutNoteTex() {
+      const c = document.createElement("canvas");
+      c.width = 640; c.height = 900;
+      const g = c.getContext("2d");
+
+      // Warm cream card background with subtle border
+      g.fillStyle = "#fffdf8";
+      g.fillRect(0, 0, 640, 900);
+      g.strokeStyle = "#d9cbb8";
+      g.lineWidth = 8;
+      g.strokeRect(18, 18, 604, 864);
+
+      // Top accent bar
+      g.fillStyle = "#c85a32";
+      g.fillRect(18, 18, 604, 14);
+
+      // Eyebrow
+      g.fillStyle = "#c85a32";
+      g.font = "700 22px system-ui, -apple-system, sans-serif";
+      g.fillText("ABOUT ME", 52, 92);
+
+      // Name & Role
+      g.fillStyle = "#181615";
+      g.font = "800 44px system-ui, -apple-system, sans-serif";
+      g.fillText("Satish Sukhanandi", 52, 152);
+
+      g.fillStyle = "#5c534a";
+      g.font = "600 25px system-ui, -apple-system, sans-serif";
+      g.fillText("B.Tech CSE (AI & ML) · 1st Year", 52, 198);
+      g.fillText("Newton School of Technology", 52, 232);
+
+      // Divider
+      g.fillStyle = "#e6dcd0";
+      g.fillRect(52, 268, 536, 3);
+
+      // Bio paragraph (word-wrapped)
+      g.fillStyle = "#2b2623";
+      g.font = "400 26px system-ui, -apple-system, sans-serif";
+      const bio = "I am a 1st-year B.Tech student in Computer Science & Engineering (AI & ML) at Newton School of Technology. My focus is Python development and foundational AI & ML concepts through S&AI open-source contributions, aiming to grow into AI & ML engineering roles.";
+      const words = bio.split(" ");
+      let line = "";
+      let y = 326;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (g.measureText(test).width > 536) {
+          g.fillText(line, 52, y);
+          line = word;
+          y += 40;
+        } else {
+          line = test;
+        }
+      }
+      if (line) g.fillText(line, 52, y);
+
+      // Focus pills at bottom
+      const pills = ["Python", "AI & ML", "S&AI Open Source"];
+      let px = 52;
+      const py = 740;
+      g.font = "600 21px system-ui, -apple-system, sans-serif";
+      for (const pill of pills) {
+        const pw = g.measureText(pill).width + 34;
+        g.fillStyle = "#f4ece1";
+        g.fillRect(px, py, pw, 44);
+        g.strokeStyle = "#dfd1be";
+        g.lineWidth = 2;
+        g.strokeRect(px, py, pw, 44);
+        g.fillStyle = "#c85a32";
+        g.fillText(pill, px + 17, py + 29);
+        px += pw + 14;
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    (function makeOpenableWardrobe2() {
+      const w2 = new THREE.Group();
+      w2.position.set(0.57, 0, 1.48);
+      scene.add(w2);
+
+      // Legs
+      [[-0.23, -0.37], [0.23, -0.37], [-0.23, 0.37], [0.23, 0.37]].forEach(([lx, lz]) =>
+        box(0.04, 0.06, 0.04, steelMat, lx, 0.03, lz, w2)
+      );
+
+      // Cabinet shell (open front at +X)
+      box(0.03, 1.88, 0.84, woodMat, -0.265, 1.0, 0, w2);   // back
+      box(0.54, 1.88, 0.03, woodMat, 0, 1.0, -0.405, w2);   // left side
+      box(0.54, 1.88, 0.03, woodMat, 0, 1.0, 0.405, w2);    // right side
+      box(0.54, 0.03, 0.80, woodMat, 0, 1.925, 0, w2);      // top
+      box(0.54, 0.03, 0.80, woodMat, 0, 0.075, 0, w2);      // bottom
+      box(0.50, 0.025, 0.78, woodMat, -0.01, 0.48, 0, w2);  // lower shelf
+
+      // Warm dark interior backing for contrast
+      const innerBackMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.85 });
+      box(0.01, 1.80, 0.76, innerBackMat, -0.246, 1.0, 0, w2, false);
+
+      // Interior About Me card mounted inside the wardrobe
+      const noteMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.72, 1.02),
+        new THREE.MeshBasicMaterial({ map: makeAboutNoteTex() })
+      );
+      noteMesh.position.set(-0.238, 1.18, 0);
+      noteMesh.rotation.y = Math.PI / 2;
+      w2.add(noteMesh);
+
+      // Two hinged front doors
+      [-1, 1].forEach((s) => {
+        const doorPivot = new THREE.Group();
+        doorPivot.position.set(0.27, 0, s * 0.415);
+        doorPivot.userData.s = s;
+        w2.add(doorPivot);
+        box(0.025, 1.86, 0.412, woodMat, 0, 1.0, -s * 0.206, doorPivot);
+        box(0.014, 0.09, 0.022, steelMat, 0.016, 0.98, -s * 0.365, doorPivot, false);
+        tag(doorPivot, "about");
+        wardrobeDoors.push(doorPivot);
+      });
+
+      tag(w2, "about");
+    })();
+
     makeWardrobe(0.57, 0.62, 0, null);    // Wardrobe 3 (beside Wardrobe 2)
 
     // Framed Hacktoberfest 26 Certificate on right wall above Satish's bed & desk
@@ -687,31 +951,68 @@
         box(0.06, 0.36, 0.32, satishSheetMat, 3.22, 0.68, z, g);
         // White power socket on wall
         box(0.02, 0.14, 0.14, 0xfafafa, 4.18, 0.88, z - 0.36, g, false);
-        // Open MacBook showing code -> click opens Contributions
+        // Open MacBook showing code -> screen advances, keyboard goes back
         const macGrp = new THREE.Group();
         g.add(macGrp);
-        box(0.24, 0.015, 0.33, 0x1e222b, 3.88, 0.77, z - 0.07, macGrp);
-        const lid = box(0.012, 0.22, 0.33, 0x1e222b, 3.99, 0.88, z - 0.07, macGrp);
+        const aluMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.65, roughness: 0.3 });
+        const keyMat = new THREE.MeshStandardMaterial({ color: 0x111622, roughness: 0.7 });
+        box(0.24, 0.015, 0.33, aluMat, 3.88, 0.77, z - 0.07, macGrp);
+        const kbMesh = box(0.11, 0.003, 0.28, keyMat, 3.905, 0.779, z - 0.07, macGrp, false);   // keyboard recess
+        box(0.075, 0.002, 0.12, 0x374151, 3.81, 0.779, z - 0.07, macGrp, false); // trackpad
+        const lid = box(0.012, 0.22, 0.33, aluMat, 3.99, 0.88, z - 0.07, macGrp);
         lid.rotation.z = -0.22;
         const scrCanvas = document.createElement("canvas");
-        scrCanvas.width = 256; scrCanvas.height = 160;
+        scrCanvas.width = 512; scrCanvas.height = 320;
         const sg = scrCanvas.getContext("2d");
-        sg.fillStyle = "#0b1220"; sg.fillRect(0, 0, 256, 160);
-        sg.fillStyle = "#38bdf8"; sg.font = "14px monospace";
-        sg.fillText("satish@nst:~/AI-For-Beginners", 10, 24);
-        sg.fillStyle = "#34d399";
-        sg.fillText("$ python3 -m unittest", 10, 50);
-        sg.fillStyle = "#e2e8f0";
-        sg.fillText("Ran 14 tests in 0.001s (OK)", 10, 74);
-        sg.fillStyle = "#fbbf24";
-        sg.fillText("PR #103-#112 Ready", 10, 102);
         const scrTex = new THREE.CanvasTexture(scrCanvas);
         scrTex.encoding = THREE.sRGBEncoding;
+
+        function drawTourMacScreen(item, idx = 0, total = 11) {
+          sg.fillStyle = "#0b1220"; sg.fillRect(0, 0, 512, 320);
+          sg.fillStyle = "#181c24"; sg.fillRect(0, 0, 512, 34);
+          ["#f87171", "#fbbf24", "#4ade80"].forEach((col, ci) => {
+            sg.fillStyle = col;
+            sg.beginPath(); sg.arc(20 + ci * 18, 17, 5, 0, Math.PI * 2); sg.fill();
+          });
+          sg.fillStyle = "#94a3b8"; sg.font = "600 13px monospace";
+          sg.fillText(`satish@nst — ${String(idx + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`, 84, 21);
+
+          const tagText = item ? item.kicker : "S&AI Open-Source · Python";
+          const titleText = item ? item.title : "AI-For-Beginners PRs #103-#112";
+          const stackText = item ? item.path : "Python 3 · unittest · GitHub";
+
+          sg.fillStyle = "#38bdf8"; sg.font = "600 15px monospace";
+          sg.fillText(tagText.slice(0, 46), 24, 72);
+
+          sg.fillStyle = "#f8fafc"; sg.font = "700 24px sans-serif";
+          const words = titleText.split(" ");
+          let line = "", yy = 116;
+          words.forEach((w) => {
+            const test = line + w + " ";
+            if (sg.measureText(test).width > 455) {
+              sg.fillText(line, 24, yy);
+              yy += 32; line = w + " ";
+            } else line = test;
+          });
+          sg.fillText(line, 24, yy);
+
+          sg.fillStyle = "#34d399"; sg.font = "500 14px monospace";
+          sg.fillText("$ python3 -m unittest  [OK]", 24, 224);
+          sg.fillStyle = "#fbbf24"; sg.font = "400 13px monospace";
+          sg.fillText(stackText.slice(0, 54), 24, 256);
+          scrTex.needsUpdate = true;
+        }
+        window.__updateTourMacScreen = drawTourMacScreen;
+        drawTourMacScreen(null, 0, 11);
+
         const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: scrTex }));
         scr.position.x = -0.007;
         scr.rotation.y = -Math.PI / 2;
         lid.add(scr);
         tag(macGrp, "contributions");
+        scr.userData.spot = "contributions-next";
+        lid.userData.spot = "contributions-next";
+        kbMesh.userData.spot = "contributions-prev";
 
         // Book on Desk -> click opens Education
         const bookGrp = new THREE.Group();
@@ -784,6 +1085,7 @@
 
     // Camera & Free-Walk Controls
     let cur = "overview";
+    let prevSpot = "overview";
     const tp = new THREE.Vector3(...SPOTS.overview.p);
     const tl = new THREE.Vector3(...SPOTS.overview.l);
     const cp = tp.clone();
@@ -826,7 +1128,149 @@
       updateLook();
     }
 
+    const CONTRIBUTIONS = [
+      {
+        kicker: "S&AI PR #112 • R38-T020 • CV",
+        title: "Tensor-Shape Contract — Scenario Assessment",
+        brief: "Validated N×H×W image batch shapes, normalized pixels to [0, 1], and implemented 3 applied scenario checks.",
+        linkLabel: "View PR #112 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/112",
+        path: "lessons/4-ComputerVision/06-IntroCV/applied-labs/r38-t020/",
+        changes: "Created example.py with assess_scenarios(), 7 unittest cases, and lab docs.",
+        rationale: "Strict ValueError boundary rejection prevents silent clamping from hiding corrupted inputs."
+      },
+      {
+        kicker: "S&AI PR #111 • R38-T019 • CV",
+        title: "Tensor-Shape Contract — Evaluation Experiment",
+        brief: "Benchmarked controlled batch sizes (1,2,2), (2,2,2), and (1,4,4) with shape-preservation checks.",
+        linkLabel: "View PR #111 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/111",
+        path: "lessons/4-ComputerVision/06-IntroCV/applied-labs/r38-t019/",
+        changes: "Implemented get_shape, pixel bounds validation, and 6 unit tests.",
+        rationale: "Controlled benchmarks isolate preprocessing latency scaling independently of model quality."
+      },
+      {
+        kicker: "S&AI PR #110 • R38-T018 • CV",
+        title: "Segmentation-Mask Overlap — Failure & Recovery",
+        brief: "Built SegmentationPipeline computing per-class IoU with explicit None policy and stream recovery.",
+        linkLabel: "View PR #110 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/110",
+        path: "lessons/4-ComputerVision/12-Segmentation/applied-labs/r38-t018/",
+        changes: "Handled dimension-mismatch ValueError diagnostics and clean recovery across 5 tests.",
+        rationale: "Isolating validation from pipeline state prevents one bad mask from corrupting subsequent batches."
+      },
+      {
+        kicker: "S&AI PR #109 • R38-T017 • NLP",
+        title: "Cosine-Similarity Lookup — Worked Example",
+        brief: "Published a step-by-step cosine similarity trace with zero-vector sentinel handling.",
+        linkLabel: "View PR #109 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/109",
+        path: "lessons/5-NLP/15-LanguageModeling/applied-labs/r38-t017/",
+        changes: "Created explain_cosine_similarity and 6 regression unit tests.",
+        rationale: "Executing the worked trace as a regression test guarantees docs and code never drift."
+      },
+      {
+        kicker: "S&AI PR #108 • R38-T016 • CV",
+        title: "Segmentation-Mask Overlap — Refactor",
+        brief: "Refactored monolithic IoU baseline into BinaryOverlapMetrics and SegmentationEvaluator.",
+        linkLabel: "View PR #108 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/108",
+        path: "lessons/4-ComputerVision/12-Segmentation/applied-labs/r38-t016/",
+        changes: "Extracted binary overlap metrics and verified equivalence with 6 unit tests.",
+        rationale: "Separating binary overlap math improves readability while proving zero behavioral regression."
+      },
+      {
+        kicker: "S&AI PR #107 • R38-T015 • CV",
+        title: "Tensor-Shape Contract — Offline Adapter",
+        brief: "Decoupled image preprocessing behind ImagePreprocessorService and a deterministic local adapter.",
+        linkLabel: "View PR #107 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/107",
+        path: "lessons/4-ComputerVision/10-GANs/applied-labs/r38-t015/",
+        changes: "Added LocalPreprocessorAdapter, 5 unit tests, and mock-limitation docs.",
+        rationale: "Interface decoupling enables deterministic offline tests without GPU or network dependencies."
+      },
+      {
+        kicker: "S&AI PR #106 • R38-T014 • CV",
+        title: "Tensor-Shape Contract — Invariant & State Trace",
+        brief: "Recorded step-by-step preprocessing state traces and enforced batch shape invariants.",
+        linkLabel: "View PR #106 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/106",
+        path: "lessons/4-ComputerVision/10-GANs/applied-labs/r38-t014/",
+        changes: "Built PreprocessingStateTracer and 5 unit tests rejecting ragged dimensions.",
+        rationale: "Tracing intermediate states makes silent shape mutations immediately observable."
+      },
+      {
+        kicker: "S&AI PR #105 • R38-T013 • CV",
+        title: "Training-Only Mean Imputation",
+        brief: "Implemented leakage-free mean fitting on training observations only, without validation refitting.",
+        linkLabel: "View PR #105 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/105",
+        path: "lessons/4-ComputerVision/08-TransferLearning/applied-labs/r38-t013/",
+        changes: "Built stateful TrainingMeanImputer and functional fit_mean/transform_with_mean (6 tests).",
+        rationale: "Separating fit from transform prevents data leakage; dual approaches prove equivalence."
+      },
+      {
+        kicker: "S&AI PR #104 • R38-T012 • NLP",
+        title: "Cosine-Similarity Lookup — Boundary Cases",
+        brief: "Tested extreme embedding vector boundaries including orthogonal, opposite, and subnormal floats.",
+        linkLabel: "View PR #104 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/104",
+        path: "lessons/5-NLP/14-Embeddings/applied-labs/r38-t012/",
+        changes: "Added 9 boundary unit tests using Python standard library math only.",
+        rationale: "Testing extreme numerical boundaries prevents silent ZeroDivisionError in lookups."
+      },
+      {
+        kicker: "S&AI PR #103 • R38-T011 • NLP",
+        title: "Cosine-Similarity Lookup — Runnable Example",
+        brief: "Connected query-key attention dot products to normalized cosine similarity with NaN sentinels.",
+        linkLabel: "View PR #103 ↗",
+        url: "https://github.com/S-AI-Projects/AI-For-Beginners/pull/103",
+        path: "lessons/5-NLP/18-Transformers/applied-labs/r38-t011/",
+        changes: "Created standalone example.py, 14 unit tests, and updated lesson README.",
+        rationale: "Returning NaN rather than 0.0 for zero vectors avoids conflating undefined direction with orthogonality."
+      },
+      {
+        kicker: "Project • Python Algorithms",
+        title: "Codeforces & ICPC Assiut Solutions",
+        brief: "130+ structured Python competitive programming solutions across Codeforces ratings and ICPC sheets.",
+        linkLabel: "Open GitHub Repo ↗",
+        url: "https://github.com/satishsukhanandi007/Code_Forces_Problems",
+        path: "satishsukhanandi007/Code_Forces_Problems",
+        changes: "Organized by 800/900/1500 ratings and ICPC_Assiut_University_Community.",
+        rationale: "Sole author; clean modular Python solutions optimized for edge cases and time/space limits."
+      }
+    ];
+
+    let contribIdx = 0;
+    function renderContrib(idx) {
+      contribIdx = (idx + CONTRIBUTIONS.length) % CONTRIBUTIONS.length;
+      const c = CONTRIBUTIONS[contribIdx];
+      const countStr = `${String(contribIdx + 1).padStart(2, "0")} / ${String(CONTRIBUTIONS.length).padStart(2, "0")}`;
+      $("cf-kicker").textContent = c.kicker;
+      $("cb-kicker").textContent = c.kicker;
+      $("cf-title").textContent = c.title;
+      $("cf-brief").textContent = c.brief;
+      $("cf-link").href = c.url;
+      $("cf-link").textContent = c.linkLabel;
+      $("cb-link").href = c.url;
+      $("cb-link").textContent = c.linkLabel;
+      $("cb-details").innerHTML = `
+        <p><strong>Scope:</strong> <code>${c.path}</code></p>
+        <p><strong>Changes:</strong> ${c.changes}</p>
+        <p><strong>Rationale:</strong> ${c.rationale}</p>
+      `;
+      document.querySelectorAll(".c-count").forEach((el) => { el.textContent = countStr; });
+      if (window.__updateTourMacScreen) window.__updateTourMacScreen(c, contribIdx, CONTRIBUTIONS.length);
+    }
+    renderContrib(0);
+
+    document.querySelectorAll(".c-prev").forEach((b) => b.addEventListener("click", () => renderContrib(contribIdx - 1)));
+    document.querySelectorAll(".c-next").forEach((b) => b.addEventListener("click", () => renderContrib(contribIdx + 1)));
+    $("contrib-flip-btn").addEventListener("click", () => $("contrib-box").classList.add("is-flipped"));
+    $("contrib-unflip-btn").addEventListener("click", () => $("contrib-box").classList.remove("is-flipped"));
+
     function go(key) {
+      if (key === "about" && cur !== "about") prevSpot = cur;
       cur = key;
       const isExplore = key === "explore";
       $("pad").hidden = !isExplore;
@@ -835,12 +1279,27 @@
       if (isExplore) {
         updateLook();
         $("info-card").hidden = true;
+        $("contrib-box").hidden = true;
+      } else if (key === "contributions") {
+        const sp = SPOTS[key];
+        tp.set(...sp.p);
+        tl.set(...sp.l);
+        $("info-card").hidden = true;
+        $("contrib-box").classList.remove("is-flipped");
+        $("contrib-box").hidden = false;
+      } else if (key === "about" || key === "overview") {
+        const sp = SPOTS[key];
+        tp.set(...sp.p);
+        tl.set(...sp.l);
+        $("info-card").hidden = true;
+        $("contrib-box").hidden = true;
       } else {
         const sp = SPOTS[key];
         tp.set(...sp.p);
         tl.set(...sp.l);
         $("info-title").textContent = sp.title;
         $("info-body").innerHTML = sp.desc;
+        $("contrib-box").hidden = true;
         $("info-card").hidden = false;
       }
 
@@ -903,9 +1362,17 @@
       }
       const k = pick(e);
       cv.style.cursor = k ? "pointer" : drag ? "grabbing" : "grab";
-      if (k && SPOTS[k] && SPOTS[k].tip) {
-        tip.textContent = SPOTS[k].tip;
-        tip.style.display = "block";
+      if (k && (SPOTS[k] || k === "contributions-next" || k === "contributions-prev")) {
+        if (k === "about" && cur === "about") {
+          tip.textContent = "Wardrobe -> Close About Me";
+        } else if (k === "contributions-next") {
+          tip.textContent = cur === "contributions" ? "Screen -> Next Contribution →" : "MacBook -> Open Contributions";
+        } else if (k === "contributions-prev") {
+          tip.textContent = cur === "contributions" ? "Keyboard -> Previous Contribution ←" : "MacBook -> Open Contributions";
+        } else {
+          tip.textContent = SPOTS[k].tip || "";
+        }
+        tip.style.display = tip.textContent ? "block" : "none";
         tip.style.left = e.clientX + 12 + "px";
         tip.style.top = e.clientY + 12 + "px";
       } else {
@@ -918,9 +1385,19 @@
       if (prev && prev.mv < 6) {
         const k = pick(e);
         if (k) {
-          go(k);
-          if (k === "certificate") {
-            window.open("assets/hacktoberfest-26-certificate.pdf", "_blank", "noopener,noreferrer");
+          if (k === "about" && cur === "about") {
+            go(prevSpot || "overview");
+          } else if (k === "contributions-next") {
+            if (cur === "contributions") renderContrib(contribIdx + 1);
+            else go("contributions");
+          } else if (k === "contributions-prev") {
+            if (cur === "contributions") renderContrib(contribIdx - 1);
+            else go("contributions");
+          } else {
+            go(k);
+            if (k === "certificate") {
+              window.open("assets/hacktoberfest-26-certificate.pdf", "_blank", "noopener,noreferrer");
+            }
           }
         }
       }
@@ -947,6 +1424,8 @@
       cam.lookAt(cl);
 
       fan.rotation.y += 0.045;
+      wardrobeOpen += ((cur === "about" ? 1 : 0) - wardrobeOpen) * 0.07;
+      wardrobeDoors.forEach((d) => { d.rotation.y = -d.userData.s * 1.78 * wardrobeOpen; });
       const pulse = 1 + 0.18 * Math.sin(t / 280);
       markers.forEach((m) => m.scale.setScalar(pulse));
 
