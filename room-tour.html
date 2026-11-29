@@ -88,6 +88,8 @@
     #info-card[hidden] { display: none; }
     #info-card h2 { font-size: 1.05rem; margin-bottom: 0.25rem; color: var(--accent); }
     #info-card p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.45; }
+    #info-card a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    #info-card a:hover { text-decoration: underline; }
 
     .tour-nav {
       display: flex;
@@ -196,37 +198,46 @@
       overview: {
         label: "Overview",
         title: "Room Overview (3-Sharing)",
-        desc: "4.2m x 5.0m room with three beds and desks along the right wall, three wardrobes, an attached washroom with split AC, and a curtained window.",
+        desc: "4.2m &times; 5.0m room with three beds and desks along the right wall, three wardrobes, washroom &amp; bathroom with split AC, and a high-rise city view outside the window.",
         p: [1.55, 1.75, 4.45],
         l: [2.45, 1.05, 1.7],
         m: null
       },
-      desk: {
-        label: "My Desk & Bed",
-        title: "Satish's Study Desk & Middle Bed",
-        desc: "Middle bed (grey ribbon sheet & plaid blanket) paired with my coding desk, white chair with cushion, laptop running terminal/IDE, and power outlet.",
-        p: [2.25, 1.38, 2.75],
-        l: [3.85, 0.85, 2.65],
-        m: [3.65, 1.32, 2.65],
-        tip: "My Study Desk & Laptop"
+      contributions: {
+        label: "Mac -> Contributions",
+        title: "S&AI Contributions & Projects",
+        desc: '10 pull requests (<a href="https://github.com/S-AI-Projects/AI-For-Beginners/pulls?q=is%3Apr+author%3Asatishsukhanandi007" target="_blank" rel="noopener noreferrer">#103&ndash;#112</a>) on <b>S-AI-Projects/AI-For-Beginners</b> (CV &amp; NLP applied labs with unit tests) + 130+ Python solutions in <a href="https://github.com/satishsukhanandi007/Code_Forces_Problems" target="_blank" rel="noopener noreferrer">Code_Forces_Problems</a>.',
+        p: [2.35, 1.32, 2.98],
+        l: [3.95, 0.85, 2.98],
+        m: [3.88, 1.18, 2.98],
+        tip: "MacBook -> Open Contributions"
       },
-      wardrobe: {
-        label: "My Wardrobe",
-        title: "Satish's Wardrobe (Opposite Middle Bed)",
-        desc: "Two-door oak-laminate wardrobe positioned outside the washroom wall, directly opposite my middle bed and study desk.",
+      about: {
+        label: "Wardrobe -> About",
+        title: "About Me — Satish Sukhanandi",
+        desc: "I am a 1st-year B.Tech student in CSE (AI &amp; ML) at Newton School of Technology. My focus is Python development and foundational AI &amp; ML concepts through S&amp;AI open-source contributions, aiming to grow into AI &amp; ML engineering roles.",
         p: [2.2, 1.35, 1.48],
         l: [0.55, 1.25, 1.48],
         m: [0.95, 2.08, 1.48],
-        tip: "My Wardrobe"
+        tip: "Wardrobe -> Open About Me"
       },
-      washroom: {
-        label: "Washroom & AC",
-        title: "Washroom, Bathroom & Split AC",
-        desc: "Recessed alcove with granite doorframe, central sink and mirror, bathroom on the left, washroom on the right, and split AC mounted above.",
-        p: [2.35, 1.5, 2.75],
-        l: [0.55, 1.45, 2.75],
-        m: [0.95, 2.35, 2.75],
-        tip: "Washroom, Bathroom & AC"
+      education: {
+        label: "Book -> Education",
+        title: "Education Details",
+        desc: "<b>Newton School of Technology</b><br/>B.Tech in Computer Science &amp; Engineering (AI &amp; ML) &bull; 1st Year (Expected Graduation: 2030).",
+        p: [2.45, 1.25, 3.35],
+        l: [3.9, 0.78, 3.32],
+        m: [3.88, 0.96, 3.32],
+        tip: "Book -> Open Education"
+      },
+      certificate: {
+        label: "Certificate",
+        title: "Hacktoberfest 26 Certificate",
+        desc: '<b>Certificate of Achievement (Participant)</b> &bull; Date: Oct 24&ndash;25, 2026 &bull; Awarded by MLH &times; DEV &times; Newton School of Technology. <a href="assets/hacktoberfest-26-certificate.pdf" target="_blank" rel="noopener noreferrer">Open Certificate PDF &nearr;</a>',
+        p: [2.35, 1.68, 2.6],
+        l: [4.18, 1.68, 2.6],
+        m: [4.05, 2.15, 2.6],
+        tip: "Wall Frame -> Open Hacktoberfest 26 Certificate"
       },
       door: {
         label: "Entrance",
@@ -375,14 +386,41 @@
       const g = c.getContext("2d");
       const grad = g.createLinearGradient(0, 0, 0, 512);
       if (isNight) {
-        grad.addColorStop(0, "#0b132b");
-        grad.addColorStop(1, "#1c2541");
+        grad.addColorStop(0, "#090f24");
+        grad.addColorStop(1, "#182442");
       } else {
-        grad.addColorStop(0, "#7ab8eb");
-        grad.addColorStop(1, "#d9ecfa");
+        grad.addColorStop(0, "#6fb1e8");
+        grad.addColorStop(1, "#dbeeff");
       }
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 512);
+
+      // High-rise city / hostel buildings silhouette & lit window grids
+      const towers = [
+        { x: 18, w: 86, top: 150, col: isNight ? "#111a2e" : "#7c8fa6" },
+        { x: 112, w: 98, top: 85, col: isNight ? "#0d1526" : "#6b7f99" },
+        { x: 218, w: 108, top: 120, col: isNight ? "#141f38" : "#8396ad" },
+        { x: 334, w: 88, top: 65, col: isNight ? "#0e172a" : "#647892" },
+        { x: 428, w: 74, top: 140, col: isNight ? "#121d33" : "#798ca3" }
+      ];
+      towers.forEach((b, bi) => {
+        g.fillStyle = b.col;
+        g.fillRect(b.x, b.top, b.w, 512 - b.top);
+        const cols = Math.floor((b.w - 16) / 14);
+        const rows = Math.floor((500 - b.top) / 18);
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const lit = (r * 7 + col * 3 + bi) % 3 !== 0;
+            if (isNight) {
+              g.fillStyle = lit ? ((r + col) % 4 === 0 ? "#7dd3fc" : "#ffd27d") : "rgba(255,255,255,0.05)";
+            } else {
+              g.fillStyle = lit ? "rgba(219,238,255,0.55)" : "rgba(30,45,65,0.22)";
+            }
+            g.fillRect(b.x + 10 + col * 14, b.top + 14 + r * 18, 8, 10);
+          }
+        }
+      });
+
       const t = new THREE.CanvasTexture(c);
       t.encoding = THREE.sRGBEncoding;
       return t;
@@ -508,11 +546,8 @@
     // Doormat
     box(0.38, 0.015, 0.56, 0x6b2727, 1.08, 0.008, 2.75, scene, false);
     // Split AC above washroom doorway
-    const acGrp = new THREE.Group();
-    scene.add(acGrp);
-    box(0.22, 0.28, 0.92, 0xf3f4f6, 0.84, 2.48, 2.75, acGrp);
-    box(0.02, 0.05, 0.84, 0xcbd5e1, 0.95, 2.38, 2.75, acGrp, false);
-    tag(acGrp, "washroom");
+    box(0.22, 0.28, 0.92, 0xf3f4f6, 0.84, 2.48, 2.75);
+    box(0.02, 0.05, 0.84, 0xcbd5e1, 0.95, 2.38, 2.75, scene, false);
     // Washroom switchboard
     box(0.02, 0.08, 0.18, 0xfafafa, 0.86, 1.25, 2.02, scene, false);
 
@@ -576,8 +611,41 @@
     makeWardrobe(0.29, 4.45, 0, null);
 
     // Two nearby wardrobes outside the washroom/bathroom corner, aligned flush with X=0.85 wall face
-    makeWardrobe(0.57, 1.48, 0, "wardrobe"); // Satish's Wardrobe 2 (opposite middle bed)
-    makeWardrobe(0.57, 0.62, 0, null);       // Wardrobe 3 (beside Wardrobe 2)
+    makeWardrobe(0.57, 1.48, 0, "about"); // Satish's Wardrobe 2 (opposite middle bed -> About Me)
+    makeWardrobe(0.57, 0.62, 0, null);    // Wardrobe 3 (beside Wardrobe 2)
+
+    // Framed Hacktoberfest 26 Certificate on right wall above Satish's bed & desk
+    function makeCertTex() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 360;
+      const g = c.getContext("2d");
+      g.fillStyle = "#1a1438"; g.fillRect(0, 0, 512, 360);
+      g.fillStyle = "#f4f1fa"; g.fillRect(22, 22, 468, 316);
+      g.fillStyle = "#18181b"; g.font = "700 22px sans-serif";
+      g.fillText("HACKTOBERFEST 26", 138, 64);
+      g.font = "700 28px serif";
+      g.fillText("CERTIFICATE", 162, 114);
+      g.font = "600 16px sans-serif"; g.fillStyle = "#4c1d95";
+      g.fillText("OF ACHIEVEMENT  •  PARTICIPANT", 122, 145);
+      g.fillStyle = "#0f172a"; g.font = "700 24px sans-serif";
+      g.fillText("Satish Sukhanandi", 148, 202);
+      g.fillStyle = "#475569"; g.font = "500 14px sans-serif";
+      g.fillText("Date: Oct 24-25, 2026  •  MLH + DEV + NST", 112, 250);
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      return t;
+    }
+    const certGrp = new THREE.Group();
+    scene.add(certGrp);
+    box(0.025, 0.56, 0.78, 0x1e293b, 4.185, 1.68, 2.60, certGrp); // frame
+    const certPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.72, 0.50),
+      new THREE.MeshBasicMaterial({ map: makeCertTex() })
+    );
+    certPlane.position.set(4.17, 1.68, 2.60);
+    certPlane.rotation.y = -Math.PI / 2;
+    certGrp.add(certPlane);
+    tag(certGrp, "certificate");
 
     // 3 Beds along right wall (X = 4.2)
     function makeBed(z, sheetMat, blanketMat, hasPillow, key) {
@@ -595,7 +663,7 @@
     const satishSheetMat = new THREE.MeshStandardMaterial({ map: makeSatishSheetTex(), roughness: 0.88 });
     const plaidMat = new THREE.MeshStandardMaterial({ map: makePlaidTex(), roughness: 0.9 });
     makeBed(0.50, new THREE.MeshStandardMaterial({ color: 0x3b4e5a, roughness: 0.88 }), null, true, null); // Bed 1 (window alcove)
-    makeBed(2.18, satishSheetMat, plaidMat, true, "desk"); // Bed 2 (Satish's middle bed)
+    makeBed(2.18, satishSheetMat, plaidMat, true, null); // Bed 2 (Satish's middle bed)
     makeBed(3.93, new THREE.MeshStandardMaterial({ color: 0x821e33, roughness: 0.85 }), null, false, null); // Bed 3 (maroon)
 
     // 3 Study Desks + Chairs
@@ -619,9 +687,11 @@
         box(0.06, 0.36, 0.32, satishSheetMat, 3.22, 0.68, z, g);
         // White power socket on wall
         box(0.02, 0.14, 0.14, 0xfafafa, 4.18, 0.88, z - 0.36, g, false);
-        // Open Laptop showing code
-        box(0.24, 0.015, 0.33, 0x1e222b, 3.88, 0.77, z, g);
-        const lid = box(0.012, 0.22, 0.33, 0x1e222b, 3.99, 0.88, z, g);
+        // Open MacBook showing code -> click opens Contributions
+        const macGrp = new THREE.Group();
+        g.add(macGrp);
+        box(0.24, 0.015, 0.33, 0x1e222b, 3.88, 0.77, z - 0.07, macGrp);
+        const lid = box(0.012, 0.22, 0.33, 0x1e222b, 3.99, 0.88, z - 0.07, macGrp);
         lid.rotation.z = -0.22;
         const scrCanvas = document.createElement("canvas");
         scrCanvas.width = 256; scrCanvas.height = 160;
@@ -641,7 +711,14 @@
         scr.position.x = -0.007;
         scr.rotation.y = -Math.PI / 2;
         lid.add(scr);
-        tag(g, "desk");
+        tag(macGrp, "contributions");
+
+        // Book on Desk -> click opens Education
+        const bookGrp = new THREE.Group();
+        g.add(bookGrp);
+        box(0.22, 0.032, 0.17, 0x1d4ed8, 3.88, 0.776, z + 0.27, bookGrp);
+        box(0.20, 0.024, 0.15, 0xf8fafc, 3.875, 0.778, z + 0.27, bookGrp);
+        tag(bookGrp, "education");
       }
       return g;
     }
@@ -763,7 +840,7 @@
         tp.set(...sp.p);
         tl.set(...sp.l);
         $("info-title").textContent = sp.title;
-        $("info-body").textContent = sp.desc;
+        $("info-body").innerHTML = sp.desc;
         $("info-card").hidden = false;
       }
 
@@ -840,7 +917,12 @@
       drag = null;
       if (prev && prev.mv < 6) {
         const k = pick(e);
-        if (k) go(k);
+        if (k) {
+          go(k);
+          if (k === "certificate") {
+            window.open("assets/hacktoberfest-26-certificate.pdf", "_blank", "noopener,noreferrer");
+          }
+        }
       }
     });
 

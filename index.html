@@ -1,586 +1,458 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Satish Sukhanandi — S&amp;AI Engineering Portfolio</title>
-  <meta name="description"
-    content="Engineering portfolio of Satish Sukhanandi — B.Tech CSE (AI & ML) at Newton School of Technology, featuring S&AI open-source contributions and technical projects." />
+  <meta name="theme-color" content="#070b12" />
+  <meta name="color-scheme" content="dark" />
+  <title>Satish Sukhanandi — AI &amp; ML Developer</title>
+  <meta name="description" content="Portfolio of Satish Sukhanandi — 1st-Year B.Tech CSE (AI & ML) at Newton School of Technology, featuring S&AI open-source contributions, projects, and a live 3D hostel room stage." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#top" class="brand">
-        <span class="brand-mark">SS</span>
-        <span class="brand-text">Satish Sukhanandi</span>
-      </a>
-      <nav class="nav" aria-label="Primary Navigation">
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projects</a>
-        <a href="#education">Education</a>
-        <a href="#room-tour">3D Room</a>
-        <a href="#contribute">Contribute</a>
-        <a href="#contact">Contact</a>
+  <!-- Fixed 3D Hostel Room Background Stage -->
+  <div class="stage" aria-hidden="true">
+    <canvas id="room-stage"></canvas>
+    <div class="stage__fallback"></div>
+  </div>
+
+  <!-- Waveform Preloader -->
+  <div class="loader" id="loader" aria-hidden="false">
+    <svg class="loader__wave" viewBox="0 0 240 60" role="img" aria-label="Loading">
+      <path id="loader-path" d="M0 30 H40 L48 12 L56 48 L64 6 L72 54 L80 22 L88 38 L96 30 H120 L126 20 L132 40 L138 30 H160 L168 8 L176 52 L184 18 L192 42 L200 30 H240" pathLength="100" style="stroke-dashoffset: 100"></path>
+    </svg>
+    <p class="loader__label"><span>Tuning the room</span><span class="loader__count" id="loader-count">000</span></p>
+  </div>
+
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="header">
+    <a href="#hero" class="logo">satish<span class="logo__accent">_</span><span class="logo__suffix">sukhanandi</span></a>
+    <div class="header-right">
+      <nav class="nav" aria-label="Primary">
+        <a href="#about" class="nav__link">About</a>
+        <a href="#skills" class="nav__link">Skills</a>
+        <a href="#work" class="nav__link">Projects</a>
+        <a href="#education" class="nav__link">Education</a>
+        <a href="#contribute" class="nav__link">Contribute</a>
+        <a href="#contact" class="nav__link">Contact</a>
       </nav>
+      <button type="button" id="stage-theme" class="stage-pill" title="Toggle 3D room Day/Night lighting">Night Room</button>
+      <a href="room-tour.html" class="stage-pill" target="_blank" rel="noopener noreferrer">3D Free-Walk &nearr;</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <a href="#about"><span class="mono-num">01</span>About</a>
+      <a href="#skills"><span class="mono-num">02</span>Skills</a>
+      <a href="#work"><span class="mono-num">03</span>Projects &amp; S&amp;AI PRs</a>
+      <a href="#education"><span class="mono-num">04</span>Education</a>
+      <a href="#contribute"><span class="mono-num">+</span>Contribute</a>
+      <a href="#contact"><span class="mono-num">05</span>Contact</a>
+      <a href="room-tour.html" target="_blank" rel="noopener noreferrer"><span class="mono-num">3D</span>Room Tour &nearr;</a>
     </div>
   </header>
 
-  <main id="top" class="container">
-    <!-- Hero / Quick Summary -->
-    <section class="hero">
-      <div class="hero-badge">S&amp;AI Project Portfolio &bull; Open-Source Contributor</div>
-      <h1>Satish Sukhanandi</h1>
-      <p class="hero-subtitle">
-        1st-Year B.Tech in Computer Science &amp; Engineering (AI &amp; ML) &mdash; Newton School of Technology
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#sai-contributions">View 10 S&amp;AI Pull Requests</a>
-        <a class="btn btn-secondary" href="https://github.com/satishsukhanandi007" target="_blank"
-          rel="noopener noreferrer">GitHub: @satishsukhanandi007</a>
-      </div>
-    </section>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"><i></i></div>
+  <div class="stage-tip" id="stage-tip" hidden aria-hidden="true"></div>
 
-    <!-- Section 1: About Me -->
-    <section id="about" class="section">
-      <div class="section-header">
-        <span class="section-tag">01</span>
-        <h2>About Me</h2>
-      </div>
-      <div class="card">
-        <p class="about-text">
-          I am Satish Sukhanandi, a 1st-year B.Tech student in Computer Science and Engineering (AI &amp; ML) at Newton
-          School of Technology. My technical focus is on Python development and foundational AI &amp; ML concepts,
-          demonstrated through my open-source pull requests to the S&amp;AI <em>AI-For-Beginners</em> repository. I aim
-          to build reliable, well-tested software and grow into AI &amp; ML engineering roles.
+  <nav class="section-rail" id="section-rail" aria-label="Section quick jump">
+    <a href="#hero" data-sec="hero" data-tip="00 Intro"><span>00</span></a>
+    <a href="#about" data-sec="about" data-tip="01 About"><span>01</span></a>
+    <a href="#skills" data-sec="skills" data-tip="02 Skills"><span>02</span></a>
+    <a href="#work" data-sec="work" data-tip="03 Showcase"><span>03</span></a>
+    <a href="#sai-contributions" data-sec="sai-contributions" data-tip="03B All PRs"><span>PR</span></a>
+    <a href="#education" data-sec="education" data-tip="04 Education"><span>04</span></a>
+    <a href="#contribute" data-sec="contribute" data-tip="+ Contribute"><span>+</span></a>
+    <a href="#contact" data-sec="contact" data-tip="05 Contact"><span>05</span></a>
+  </nav>
+
+  <div class="hud" aria-hidden="true">
+    <b id="hud-num">00</b>
+    <span class="hud__label" id="hud-label">Intro</span>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+
+  <main>
+    <!-- Hero -->
+    <section id="hero" class="section section--hero section--left" data-hud="00" data-label="Intro">
+      <div class="content">
+        <p class="hero__hello" data-reveal="true">Hello! &bull; S&amp;AI Portfolio</p>
+        <h1 class="hero__title" data-reveal="true" style="--d: 90ms">
+          Satish <span class="hl">Sukhanandi</span><br />
+          CSE <span class="amp">&amp;</span> AI/ML
+        </h1>
+        <p class="lead" data-reveal="true" style="--d: 180ms">
+          1st-Year B.Tech at Newton School of Technology. Building deterministic Python modules, S&amp;AI open-source labs, and this live 3D hostel room stage.
         </p>
+        <div class="hero__actions" data-reveal="true" style="--d: 260ms">
+          <a class="btn btn--solid magnetic" href="#work">See Projects &amp; PRs</a>
+          <a class="btn magnetic" href="room-tour.html" target="_blank" rel="noopener noreferrer">Launch 3D Room Tour &nearr;</a>
+          <a class="btn magnetic" href="mailto:shyamsukhanandi007@gmail.com">Get in touch</a>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Scroll</span>
+        <i></i>
       </div>
     </section>
 
-    <!-- Section 2: Skills -->
-    <section id="skills" class="section">3
-      <div class="section-header">
-        <span class="section-tag">02</span>
-        <h2>Technical Skills</h2>
+    <!-- 01 About Me -->
+    <section id="about" class="section section--left" data-hud="01" data-label="About">
+      <div class="content">
+        <p class="eyebrow" data-reveal="true"><span class="eyebrow__num">01</span>About Me</p>
+        <h2 class="title" data-reveal="true" style="--d: 80ms"><span class="title__in">Ground-Up <span class="hl">AI &amp; ML</span> Engineering</span></h2>
+        <p class="lead" data-reveal="true" style="--d: 160ms">
+          I am Satish Sukhanandi, a 1st-year B.Tech student in Computer Science and Engineering (AI &amp; ML) at Newton School of Technology.
+        </p>
+        <p class="body" data-reveal="true" style="--d: 240ms; margin-top: 14px">
+          My technical focus is on Python development and foundational AI &amp; ML concepts, demonstrated through my open-source pull requests to the S&amp;AI <em>AI-For-Beginners</em> repository. I aim to build reliable, well-tested software and grow into AI &amp; ML engineering roles.
+        </p>
+        <ul class="roles" data-reveal="true" style="--d: 320ms">
+          <li><span class="roles__tag">Institution</span><span class="roles__title">Newton School of Technology</span></li>
+          <li><span class="roles__tag">Degree</span><span class="roles__title">B.Tech in CSE (AI &amp; ML) &bull; 1st Year</span></li>
+          <li><span class="roles__tag">GitHub</span><span class="roles__title">@satishsukhanandi007</span></li>
+        </ul>
       </div>
-      <p class="section-intro">
-        Each technical skill below is backed by direct links to implemented code and submitted pull requests.
-      </p>
-      <div class="skills-grid">
-        <div class="card skill-card">
-          <h3>Programming Languages</h3>
-          <ul class="skill-list">
-            <li>
-              <span class="skill-name">Python 3 (Standard Library &amp; Type-Safe Design)</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/103" target="_blank"
-                rel="noopener noreferrer">PR #103 (Cosine Similarity)</a> &bull;
-              <a href="https://github.com/satishsukhanandi007/Code_Forces_Problems" target="_blank"
-                rel="noopener noreferrer">Codeforces Solutions</a>
-            </li>
-            <li>
-              <span class="skill-name">HTML5 / CSS3</span>
-              <a href="https://github.com/satishsukhanandi007/my-profile" target="_blank"
-                rel="noopener noreferrer">my-profile Repo</a>
-            </li>
-          </ul>
-        </div>
+    </section>
 
-        <div class="card skill-card">
-          <h3>AI / ML &amp; Data Processing</h3>
-          <ul class="skill-list">
-            <li>
-              <span class="skill-name">Tensor Shape Validation &amp; Image Normalization</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/106" target="_blank"
-                rel="noopener noreferrer">PR #106</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/111" target="_blank"
-                rel="noopener noreferrer">PR #111</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/112" target="_blank"
-                rel="noopener noreferrer">PR #112</a>
-            </li>
-            <li>
-              <span class="skill-name">Leakage-Free Data Imputation (Fit/Transform)</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/105" target="_blank"
-                rel="noopener noreferrer">PR #105 (R38-T013)</a>
-            </li>
-            <li>
-              <span class="skill-name">Semantic Segmentation Metrics (Per-Class IoU)</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/108" target="_blank"
-                rel="noopener noreferrer">PR #108</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/110" target="_blank"
-                rel="noopener noreferrer">PR #110</a>
-            </li>
-            <li>
-              <span class="skill-name">Vector Embeddings &amp; Cosine Similarity</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/103" target="_blank"
-                rel="noopener noreferrer">PR #103</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/104" target="_blank"
-                rel="noopener noreferrer">PR #104</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/109" target="_blank"
-                rel="noopener noreferrer">PR #109</a>
-            </li>
-          </ul>
-        </div>
+    <!-- 02 Skills -->
+    <section id="skills" class="section section--right" data-hud="02" data-label="Skills">
+      <div class="content content--wide">
+        <p class="eyebrow" data-reveal="true"><span class="eyebrow__num">02</span>Verified Skills</p>
+        <h2 class="title" data-reveal="true" style="--d: 80ms"><span class="title__in">Backed by <span class="hl">Code &amp; PRs</span></span></h2>
+        <div class="exp" data-reveal="true" style="--d: 160ms">
+          <article class="exp__card">
+            <div class="exp__head">
+              <span class="exp__badge">Languages &amp; Algorithms</span>
+              <span class="mono-num">Python 3 &bull; HTML/CSS</span>
+            </div>
+            <ul class="skill-proof-list">
+              <li>
+                <span>Python 3 (Standard Library &amp; Type-Safe Design)</span>
+                <div class="skill-links">
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/103" target="_blank" rel="noopener noreferrer">PR #103 &nearr;</a>
+                  <a href="https://github.com/satishsukhanandi007/Code_Forces_Problems" target="_blank" rel="noopener noreferrer">Codeforces Repo &nearr;</a>
+                </div>
+              </li>
+              <li>
+                <span>HTML5, CSS3 &amp; Three.js Interactive UI</span>
+                <div class="skill-links">
+                  <a href="https://github.com/satishsukhanandi007/my-profile" target="_blank" rel="noopener noreferrer">my-profile Repo &nearr;</a>
+                  <a href="room-tour.html" target="_blank" rel="noopener noreferrer">3D Room Tour &nearr;</a>
+                </div>
+              </li>
+            </ul>
+          </article>
 
-        <div class="card skill-card">
-          <h3>Software Engineering &amp; Testing</h3>
-          <ul class="skill-list">
-            <li>
-              <span class="skill-name">Unit Testing &amp; Regression Verification (<code>unittest</code>)</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/103" target="_blank"
-                rel="noopener noreferrer">14 tests (PR #103)</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/104" target="_blank"
-                rel="noopener noreferrer">9 tests (PR #104)</a>
-            </li>
-            <li>
-              <span class="skill-name">Interface Adapter &amp; Fault-Recovery Patterns</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/107" target="_blank"
-                rel="noopener noreferrer">PR #107 (Adapter)</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/110" target="_blank"
-                rel="noopener noreferrer">PR #110 (Recovery)</a>
-            </li>
-            <li>
-              <span class="skill-name">Algorithmic Problem Solving &amp; Complexity Analysis</span>
-              <a href="https://github.com/satishsukhanandi007/Code_Forces_Problems/tree/main/800_rating_Problems"
-                target="_blank" rel="noopener noreferrer">800-Rating Problems</a> &bull;
-              <a href="https://github.com/satishsukhanandi007/Code_Forces_Problems/tree/main/ICPC_Assiut_University_Community"
-                target="_blank" rel="noopener noreferrer">ICPC Assiut Sheets</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="card skill-card">
-          <h3>Tools &amp; Version Control</h3>
-          <ul class="skill-list">
-            <li>
-              <span class="skill-name">Git &amp; GitHub (Branching, PR Workflows, Fork Sync)</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pulls?q=is%3Apr+author%3Asatishsukhanandi007"
-                target="_blank" rel="noopener noreferrer">10 S&amp;AI PRs</a> &bull;
-              <a href="https://github.com/satishsukhanandi007/AI-For-Beginners" target="_blank"
-                rel="noopener noreferrer">Fork Repo</a>
-            </li>
-            <li>
-              <span class="skill-name">Technical Documentation (Markdown Lab Guides)</span>
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/109" target="_blank"
-                rel="noopener noreferrer">PR #109</a> &bull;
-              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/112" target="_blank"
-                rel="noopener noreferrer">PR #112</a>
-            </li>
-          </ul>
+          <article class="exp__card">
+            <div class="exp__head">
+              <span class="exp__badge">AI / ML &amp; Engineering</span>
+              <span class="mono-num">CV &bull; NLP &bull; Testing</span>
+            </div>
+            <ul class="skill-proof-list">
+              <li>
+                <span>Tensor Shape Validation &amp; Pixel Normalization</span>
+                <div class="skill-links">
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/106" target="_blank" rel="noopener noreferrer">PR #106 &nearr;</a>
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/111" target="_blank" rel="noopener noreferrer">PR #111 &nearr;</a>
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/112" target="_blank" rel="noopener noreferrer">PR #112 &nearr;</a>
+                </div>
+              </li>
+              <li>
+                <span>Leakage-Free Imputation &amp; Per-Class IoU Segmentation</span>
+                <div class="skill-links">
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/105" target="_blank" rel="noopener noreferrer">PR #105 &nearr;</a>
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/108" target="_blank" rel="noopener noreferrer">PR #108 &nearr;</a>
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/110" target="_blank" rel="noopener noreferrer">PR #110 &nearr;</a>
+                </div>
+              </li>
+              <li>
+                <span>Cosine Similarity, Unit Testing (<code>unittest</code>) &amp; Git Workflows</span>
+                <div class="skill-links">
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/104" target="_blank" rel="noopener noreferrer">PR #104 &nearr;</a>
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/107" target="_blank" rel="noopener noreferrer">PR #107 &nearr;</a>
+                  <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/109" target="_blank" rel="noopener noreferrer">PR #109 &nearr;</a>
+                </div>
+              </li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: Projects -->
-    <section id="projects" class="section">
-      <div class="section-header">
-        <span class="section-tag">03</span>
-        <h2>Projects &amp; S&amp;AI Contributions</h2>
+    <!-- 03 Projects & S&AI Shelf (Scroll-Pinned Showcase) -->
+    <section id="work" class="section section--shelf" data-hud="03" data-label="Projects &amp; PRs" style="height: calc(100svh + 380svh)">
+      <div class="shelf-ui">
+        <div class="shelf-ui__head">
+          <p class="eyebrow"><span class="eyebrow__num">03</span>Projects &amp; S&amp;AI Open-Source</p>
+          <h2 class="title"><span class="title__in">Selected <span class="hl">Work &amp; 10 PRs</span></span></h2>
+          <p class="shelf-ui__hint">Scroll or click the ticks on the right to inspect each project &amp; S&amp;AI PR &bull; Full index below</p>
+        </div>
+
+        <article class="shelf-card" id="shelf-card" aria-live="polite"></article>
+
+        <div class="shelf-rail" id="shelf-rail" role="tablist" aria-label="Projects and PRs"></div>
       </div>
-      <div class="projects-grid">
-        <!-- Project 1 -->
-        <article class="card project-card">
-          <div class="project-header">
-            <h3>Codeforces &amp; ICPC Assiut Algorithmic Solutions</h3>
-            <a class="pr-link" href="https://github.com/satishsukhanandi007/Code_Forces_Problems" target="_blank"
-              rel="noopener noreferrer">GitHub Repo &nearr;</a>
-          </div>
-          <p><strong>Problem Statement:</strong> Building strong algorithmic intuition and clean, bug-free
-            implementation habits across competitive programming problem sets ranging from introductory logic to rated
-            Codeforces rounds.</p>
-          <p><strong>Solution Architecture:</strong> Structured repository organized by Codeforces difficulty ratings
-            (<code>800_rating_Problems</code>, <code>900_rating_Problems</code>, <code>1500_rating_Problems</code>) and
-            <code>ICPC_Assiut_University_Community</code> training sheets, with modular, commented Python solutions
-            optimized for edge cases and time/space constraints.
+    </section>
+
+    <!-- Full Filterable Index of Projects & All 10 S&AI PRs -->
+    <section id="sai-contributions" class="work-index" data-hud="03" data-label="All 10 PRs">
+      <div class="work-index__head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow__num">03B</span>Complete Rubric Index</p>
+          <h2 class="title" style="margin-bottom: 8px"><span class="title__in">All Projects &amp; <span class="hl">S&amp;AI PRs</span></span></h2>
+          <p class="body">
+            Target Repository: <a href="https://github.com/S-AI-Projects/AI-For-Beginners" target="_blank" rel="noopener noreferrer" style="color: var(--amber)">S-AI-Projects/AI-For-Beginners &nearr;</a>
+            &bull; Fork: <a href="https://github.com/satishsukhanandi007/AI-For-Beginners" target="_blank" rel="noopener noreferrer" style="color: var(--ink)">satishsukhanandi007/AI-For-Beginners</a>
           </p>
-          <p><strong>Tech Stack:</strong> Python 3, Git, GitHub.</p>
-          <p><strong>Individual Contribution:</strong> Sole author; solved, refactored, and documented 130+ algorithmic
-            problems with clean formatting and multiple approaches for tricky cases.</p>
+        </div>
+        <div class="pr-filters" role="group" aria-label="Filter Pull Requests">
+          <button type="button" class="filter-btn active" data-filter="all">All (12)</button>
+          <button type="button" class="filter-btn" data-filter="project">Projects (2)</button>
+          <button type="button" class="filter-btn" data-filter="cv">S&amp;AI CV (7)</button>
+          <button type="button" class="filter-btn" data-filter="nlp">S&amp;AI NLP (3)</button>
+        </div>
+      </div>
+
+      <div class="pr-grid" id="pr-grid">
+        <!-- Project 1 -->
+        <article class="exp__card pr-card" data-domain="project">
+          <div class="exp__head">
+            <span class="exp__badge">Project 01</span>
+            <a class="mono-num" href="https://github.com/satishsukhanandi007/Code_Forces_Problems" target="_blank" rel="noopener noreferrer">GitHub Repo &nearr;</a>
+          </div>
+          <h3>Codeforces &amp; ICPC Assiut Solutions</h3>
+          <p><strong>Problem Statement:</strong> Building strong algorithmic intuition and clean implementation habits across competitive programming problem sets.</p>
+          <p><strong>Architecture &amp; Stack:</strong> Python 3 solutions organized by difficulty (<code>800</code>, <code>900</code>, <code>1500</code>) and <code>ICPC_Assiut_University_Community</code> sheets.</p>
+          <p><strong>Contribution:</strong> Sole author of 130+ commented Python solutions.</p>
         </article>
 
         <!-- Project 2 -->
-        <article class="card project-card">
-          <div class="project-header">
-            <h3>S&amp;AI Applied Labs (AI-For-Beginners)</h3>
-            <a class="pr-link" href="https://github.com/satishsukhanandi007/AI-For-Beginners" target="_blank"
-              rel="noopener noreferrer">Fork Repo &nearr;</a>
+        <article class="exp__card pr-card" data-domain="project">
+          <div class="exp__head">
+            <span class="exp__badge">Project 02</span>
+            <a class="mono-num" href="https://github.com/satishsukhanandi007/AI-For-Beginners" target="_blank" rel="noopener noreferrer">Fork Repo &nearr;</a>
           </div>
-          <p><strong>Problem Statement:</strong> Extending Computer Vision and NLP curriculum lessons in
-            <code>S-AI-Projects/AI-For-Beginners</code> with self-contained, deterministic Python labs that enforce
-            strict input/output contracts and edge-case safety.
-          </p>
-          <p><strong>Solution Architecture:</strong> Ten modular applied labs (<code>r38-t011</code> through
-            <code>r38-t020</code>), each structured with a standard-library <code>example.py</code>, an automated
-            <code>unittest</code> suite (<code>test_example.py</code>), and a documented <code>README.md</code> covering
-            tensor-shape validation, training-only mean imputation, per-class IoU segmentation, and cosine-similarity
-            lookup.
-          </p>
-          <p><strong>Tech Stack:</strong> Python 3 (Standard Library &amp; <code>unittest</code>), Markdown, Git,
-            GitHub.</p>
-          <p><strong>Individual Contribution:</strong> Sole author of all 10 submitted pull requests:
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/103" target="_blank"
-              rel="noopener noreferrer">#103</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/104" target="_blank"
-              rel="noopener noreferrer">#104</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/105" target="_blank"
-              rel="noopener noreferrer">#105</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/106" target="_blank"
-              rel="noopener noreferrer">#106</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/107" target="_blank"
-              rel="noopener noreferrer">#107</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/108" target="_blank"
-              rel="noopener noreferrer">#108</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/109" target="_blank"
-              rel="noopener noreferrer">#109</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/110" target="_blank"
-              rel="noopener noreferrer">#110</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/111" target="_blank"
-              rel="noopener noreferrer">#111</a>,
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/112" target="_blank"
-              rel="noopener noreferrer">#112</a>.
-          </p>
-          <p><strong>Repository &amp; Documentation:</strong>
-            <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pulls?q=is%3Apr+author%3Asatishsukhanandi007"
-              target="_blank" rel="noopener noreferrer">All 10 S&amp;AI PRs &nearr;</a> &bull;
-            <a href="#sai-contributions">Detailed PR Breakdown &darr;</a>
-          </p>
+          <h3>S&amp;AI Applied Labs (AI-For-Beginners)</h3>
+          <p><strong>Problem Statement:</strong> Extending CV and NLP curriculum lessons with self-contained, deterministic Python labs enforcing strict input/output contracts.</p>
+          <p><strong>Architecture &amp; Stack:</strong> Ten modular labs (<code>r38-t011</code>&ndash;<code>r38-t020</code>) with Python 3 standard library <code>example.py</code>, <code>unittest</code> suites, and Markdown docs.</p>
+          <p><strong>Contribution:</strong> Sole author of all 10 PRs (<a href="https://github.com/S-AI-Projects/AI-For-Beginners/pulls?q=is%3Apr+author%3Asatishsukhanandi007" target="_blank" rel="noopener noreferrer" style="color: var(--amber)">#103&ndash;#112 &nearr;</a>).</p>
         </article>
-      </div>
 
-      <h3 id="sai-contributions" class="subsection-title">S&amp;AI Open-Source Contributions (All 10 Pull Requests)</h3>
-      <div class="repo-banner card">
-        <div>
-          <div class="repo-label">Target S&amp;AI Repository</div>
-          <a class="repo-link" href="https://github.com/S-AI-Projects/AI-For-Beginners" target="_blank"
-            rel="noopener noreferrer">
-            S-AI-Projects/AI-For-Beginners
-          </a>
-          <span class="repo-sub">(Fork: <a href="https://github.com/satishsukhanandi007/AI-For-Beginners"
-              target="_blank" rel="noopener noreferrer">satishsukhanandi007/AI-For-Beginners</a>)</span>
-        </div>
-        <div class="pr-filters" role="group" aria-label="Filter Pull Requests">
-          <button class="filter-btn active" data-filter="all">All (10)</button>
-          <button class="filter-btn" data-filter="cv">Computer Vision (7)</button>
-          <button class="filter-btn" data-filter="nlp">NLP (3)</button>
-        </div>
-      </div>
-
-      <div class="pr-grid" id="pr-list">
         <!-- PR #112 -->
-        <article class="card pr-card" data-domain="cv">
-          <div class="pr-top">
-            <span class="task-id">R38-T020</span>
-            <span class="domain-badge cv">Computer Vision</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/112" target="_blank"
-              rel="noopener noreferrer">PR #112 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="cv">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T020 &bull; CV</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/112" target="_blank" rel="noopener noreferrer">PR #112 &nearr;</a>
           </div>
           <h3>Tensor-Shape Contract &mdash; Scenario Assessment</h3>
           <p class="pr-path"><code>lessons/4-ComputerVision/06-IntroCV/applied-labs/r38-t020/</code></p>
-          <p><strong>Code Modifications:</strong> Implemented <code>example.py</code> with N&times;H&times;W tensor
-            shape validation, pixel normalization ([0, 255] &rarr; [0.0, 1.0]), and <code>assess_scenarios()</code>
-            covering output prediction, failure diagnosis, and boundary policy checks; added 7 <code>unittest</code>
-            cases in <code>test_example.py</code> and lab documentation.</p>
-          <p><strong>Technical Rationale:</strong> Enforced strict boundary rejection (<code>ValueError</code> on &lt;0
-            or &gt;255 pixels) instead of silent clamping so corrupted upstream image tensors fail fast rather than
-            silently distorting model inputs.</p>
+          <p><strong>Changes:</strong> Implemented N&times;H&times;W shape validation, [0,255]&rarr;[0,1] normalization, <code>assess_scenarios()</code>, and 7 unit tests.</p>
+          <p><strong>Rationale:</strong> Strict <code>ValueError</code> boundary rejection prevents silent clamping from hiding corrupted image inputs.</p>
         </article>
 
         <!-- PR #111 -->
-        <article class="card pr-card" data-domain="cv">
-          <div class="pr-top">
-            <span class="task-id">R38-T019</span>
-            <span class="domain-badge cv">Computer Vision</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/111" target="_blank"
-              rel="noopener noreferrer">PR #111 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="cv">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T019 &bull; CV</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/111" target="_blank" rel="noopener noreferrer">PR #111 &nearr;</a>
           </div>
           <h3>Tensor-Shape Contract &mdash; Evaluation Experiment</h3>
           <p class="pr-path"><code>lessons/4-ComputerVision/06-IntroCV/applied-labs/r38-t019/</code></p>
-          <p><strong>Code Modifications:</strong> Added <code>get_shape</code>, pixel bounds validation, linear scaling,
-            and an empirical benchmark across three controlled batch shapes: <code>(1,2,2)</code>, <code>(2,2,2)</code>,
-            and <code>(1,4,4)</code>; backed by 6 unit tests and experiment documentation.</p>
-          <p><strong>Technical Rationale:</strong> Benchmarking controlled tensor dimensions isolates preprocessing
-            latency scaling and verifies shape-preservation invariants independently of downstream model accuracy.</p>
+          <p><strong>Changes:</strong> Added <code>get_shape</code>, pixel bounds check, and controlled benchmarks across <code>(1,2,2)</code>, <code>(2,2,2)</code>, and <code>(1,4,4)</code> with 6 unit tests.</p>
+          <p><strong>Rationale:</strong> Benchmarking controlled shapes isolates preprocessing latency scaling independently of model quality.</p>
         </article>
 
         <!-- PR #110 -->
-        <article class="card pr-card" data-domain="cv">
-          <div class="pr-top">
-            <span class="task-id">R38-T018</span>
-            <span class="domain-badge cv">Computer Vision</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/110" target="_blank"
-              rel="noopener noreferrer">PR #110 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="cv">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T018 &bull; CV</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/110" target="_blank" rel="noopener noreferrer">PR #110 &nearr;</a>
           </div>
-          <h3>Segmentation-Mask Overlap &mdash; Failure &amp; Recovery Example</h3>
+          <h3>Segmentation-Mask Overlap &mdash; Failure &amp; Recovery</h3>
           <p class="pr-path"><code>lessons/4-ComputerVision/12-Segmentation/applied-labs/r38-t018/</code></p>
-          <p><strong>Code Modifications:</strong> Built <code>SegmentationPipeline</code> computing per-class IoU with
-            explicit <code>None</code> policy for classes absent from both masks, diagnostic <code>ValueError</code> on
-            mismatched mask lengths, and stream-level recovery on subsequent valid inputs (5 unit tests).</p>
-          <p><strong>Technical Rationale:</strong> Separating validation from pipeline state prevents a single malformed
-            mask pair from corrupting subsequent batch evaluations while avoiding division-by-zero on absent classes.
-          </p>
+          <p><strong>Changes:</strong> Built <code>SegmentationPipeline</code> computing per-class IoU with <code>None</code> for absent classes and stream recovery (5 tests).</p>
+          <p><strong>Rationale:</strong> Isolating validation from pipeline state prevents one malformed mask from corrupting subsequent batches.</p>
         </article>
 
         <!-- PR #109 -->
-        <article class="card pr-card" data-domain="nlp">
-          <div class="pr-top">
-            <span class="task-id">R38-T017</span>
-            <span class="domain-badge nlp">NLP</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/109" target="_blank"
-              rel="noopener noreferrer">PR #109 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="nlp">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T017 &bull; NLP</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/109" target="_blank" rel="noopener noreferrer">PR #109 &nearr;</a>
           </div>
-          <h3>Cosine-Similarity Lookup &mdash; Worked Example with Checks</h3>
+          <h3>Cosine-Similarity Lookup &mdash; Worked Example</h3>
           <p class="pr-path"><code>lessons/5-NLP/15-LanguageModeling/applied-labs/r38-t017/</code></p>
-          <p><strong>Code Modifications:</strong> Created <code>explain_cosine_similarity</code> and
-            <code>cosine_similarity</code> using Python's standard <code>math</code> library, publishing a step-by-step
-            trace of norms, dot products, and <code>UNDEFINED_SENTINEL</code> (<code>float('nan')</code>) handling,
-            verified by 6 regression unit tests.
-          </p>
-          <p><strong>Technical Rationale:</strong> Making intermediate norm and dot-product values inspectable and
-            executing the worked trace as a regression test ensures documentation and implementation never drift.</p>
+          <p><strong>Changes:</strong> Created <code>explain_cosine_similarity</code> publishing step-by-step norm/dot-product traces and 6 regression tests.</p>
+          <p><strong>Rationale:</strong> Executing the worked trace as a regression test guarantees documentation and code never drift.</p>
         </article>
 
         <!-- PR #108 -->
-        <article class="card pr-card" data-domain="cv">
-          <div class="pr-top">
-            <span class="task-id">R38-T016</span>
-            <span class="domain-badge cv">Computer Vision</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/108" target="_blank"
-              rel="noopener noreferrer">PR #108 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="cv">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T016 &bull; CV</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/108" target="_blank" rel="noopener noreferrer">PR #108 &nearr;</a>
           </div>
-          <h3>Segmentation-Mask Overlap &mdash; Refactor Teaching Example</h3>
+          <h3>Segmentation-Mask Overlap &mdash; Refactor</h3>
           <p class="pr-path"><code>lessons/4-ComputerVision/12-Segmentation/applied-labs/r38-t016/</code></p>
-          <p><strong>Code Modifications:</strong> Implemented monolithic baseline <code>calculate_iou_baseline</code>
-            and refactored it by extracting <code>BinaryOverlapMetrics</code> coordinated by
-            <code>SegmentationEvaluator</code>, with 6 unit tests proving before/after output equivalence.
-          </p>
-          <p><strong>Technical Rationale:</strong> Extracting per-class binary overlap computation into a dedicated
-            component improves readability and testability while proving zero behavioral regression against the
-            baseline.</p>
+          <p><strong>Changes:</strong> Extracted <code>BinaryOverlapMetrics</code> from baseline <code>calculate_iou_baseline</code> with 6 equivalence tests.</p>
+          <p><strong>Rationale:</strong> Separating binary overlap math improves readability while proving zero regression against the baseline.</p>
         </article>
 
         <!-- PR #107 -->
-        <article class="card pr-card" data-domain="cv">
-          <div class="pr-top">
-            <span class="task-id">R38-T015</span>
-            <span class="domain-badge cv">Computer Vision</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/107" target="_blank"
-              rel="noopener noreferrer">PR #107 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="cv">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T015 &bull; CV</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/107" target="_blank" rel="noopener noreferrer">PR #107 &nearr;</a>
           </div>
-          <h3>Tensor-Shape Contract &mdash; Offline Service Adapter</h3>
+          <h3>Tensor-Shape Contract &mdash; Offline Adapter</h3>
           <p class="pr-path"><code>lessons/4-ComputerVision/10-GANs/applied-labs/r38-t015/</code></p>
-          <p><strong>Code Modifications:</strong> Defined abstract callable interface
-            <code>ImagePreprocessorService</code> and deterministic local adapter <code>LocalPreprocessorAdapter</code>
-            enforcing <code>(1,2,2)</code> shape preservation and 0&ndash;255 bounds validation (5 unit tests + explicit
-            mock-limitation docs).
-          </p>
-          <p><strong>Technical Rationale:</strong> Decoupling preprocessing behind an interface enables deterministic
-            offline testing without GPU/network dependencies while explicitly documenting unverified production concerns
-            (latency, auth).</p>
+          <p><strong>Changes:</strong> Defined <code>ImagePreprocessorService</code> interface and deterministic <code>LocalPreprocessorAdapter</code> (5 unit tests).</p>
+          <p><strong>Rationale:</strong> Interface decoupling enables deterministic offline tests without GPU/network dependencies.</p>
         </article>
 
         <!-- PR #106 -->
-        <article class="card pr-card" data-domain="cv">
-          <div class="pr-top">
-            <span class="task-id">R38-T014</span>
-            <span class="domain-badge cv">Computer Vision</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/106" target="_blank"
-              rel="noopener noreferrer">PR #106 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="cv">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T014 &bull; CV</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/106" target="_blank" rel="noopener noreferrer">PR #106 &nearr;</a>
           </div>
-          <h3>Tensor-Shape Contract &mdash; Invariant &amp; State Trace</h3>
+          <h3>Tensor-Shape Contract &mdash; Invariant &amp; Trace</h3>
           <p class="pr-path"><code>lessons/4-ComputerVision/10-GANs/applied-labs/r38-t014/</code></p>
-          <p><strong>Code Modifications:</strong> Built <code>PreprocessingStateTracer</code> and <code>get_shape</code>
-            to record step-by-step intermediate state, reject ragged dimensions or out-of-range pixels, and assert the
-            shape-preservation invariant (5 unit tests).</p>
-          <p><strong>Technical Rationale:</strong> Tracing intermediate states makes silent shape mutations or
-            normalization bugs immediately visible and ties each pipeline stage to a verifiable invariant.</p>
+          <p><strong>Changes:</strong> Built <code>PreprocessingStateTracer</code> recording intermediate states and asserting shape preservation (5 tests).</p>
+          <p><strong>Rationale:</strong> Step-by-step state tracing makes silent shape mutations immediately observable.</p>
         </article>
 
         <!-- PR #105 -->
-        <article class="card pr-card" data-domain="cv">
-          <div class="pr-top">
-            <span class="task-id">R38-T013</span>
-            <span class="domain-badge cv">Computer Vision</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/105" target="_blank"
-              rel="noopener noreferrer">PR #105 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="cv">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T013 &bull; CV</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/105" target="_blank" rel="noopener noreferrer">PR #105 &nearr;</a>
           </div>
-          <h3>Training-Only Imputation &mdash; Compare Two Approaches</h3>
+          <h3>Training-Only Imputation &mdash; Two Approaches</h3>
           <p class="pr-path"><code>lessons/4-ComputerVision/08-TransferLearning/applied-labs/r38-t013/</code></p>
-          <p><strong>Code Modifications:</strong> Implemented both stateful (<code>TrainingMeanImputer</code>) and pure
-            functional (<code>fit_mean</code>, <code>transform_with_mean</code>) routines verifying that training
-            <code>[2, None, 4]</code> fits mean <code>3.0</code> and transforms validation <code>[100, None]</code> to
-            <code>[100.0, 3.0]</code>, rejecting all-missing inputs (6 unit tests).
-          </p>
-          <p><strong>Technical Rationale:</strong> Separating fit from transform prevents validation data leakage, and
-            cross-checking stateful vs. functional implementations confirms mathematical equivalence.</p>
+          <p><strong>Changes:</strong> Implemented stateful <code>TrainingMeanImputer</code> and functional <code>fit_mean</code>/<code>transform_with_mean</code> (6 tests).</p>
+          <p><strong>Rationale:</strong> Fitting only on training data prevents validation leakage; dual implementations prove equivalence.</p>
         </article>
 
         <!-- PR #104 -->
-        <article class="card pr-card" data-domain="nlp">
-          <div class="pr-top">
-            <span class="task-id">R38-T012</span>
-            <span class="domain-badge nlp">NLP</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/104" target="_blank"
-              rel="noopener noreferrer">PR #104 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="nlp">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T012 &bull; NLP</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/104" target="_blank" rel="noopener noreferrer">PR #104 &nearr;</a>
           </div>
-          <h3>Cosine-Similarity Lookup &mdash; Boundary-Case Extension</h3>
+          <h3>Cosine-Similarity Lookup &mdash; Boundary Cases</h3>
           <p class="pr-path"><code>lessons/5-NLP/14-Embeddings/applied-labs/r38-t012/</code></p>
-          <p><strong>Code Modifications:</strong> Implemented <code>cosine_similarity</code>, <code>dot_product</code>,
-            and <code>vector_norm</code> with explicit boundary handling and 9 unit tests covering 1D minimal vectors,
-            orthogonal (<code>0.0</code>), opposite (<code>-1.0</code>), subnormal magnitudes, and zero-norm sentinels.
-          </p>
-          <p><strong>Technical Rationale:</strong> Testing extreme numerical boundaries (subnormal floats, zero vectors,
-            opposite directions) prevents silent <code>ZeroDivisionError</code> or floating-point instability in
-            embedding lookups.</p>
+          <p><strong>Changes:</strong> Added 9 unit tests covering 1D vectors, orthogonal, opposite, subnormal floats, and zero-norm sentinels.</p>
+          <p><strong>Rationale:</strong> Extreme boundary tests prevent silent <code>ZeroDivisionError</code> or floating-point instability.</p>
         </article>
 
         <!-- PR #103 -->
-        <article class="card pr-card" data-domain="nlp">
-          <div class="pr-top">
-            <span class="task-id">R38-T011</span>
-            <span class="domain-badge nlp">NLP</span>
-            <a class="pr-link" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/103" target="_blank"
-              rel="noopener noreferrer">PR #103 &nearr;</a>
+        <article class="exp__card pr-card" data-domain="nlp">
+          <div class="exp__head">
+            <span class="exp__badge">R38-T011 &bull; NLP</span>
+            <a class="mono-num" href="https://github.com/S-AI-Projects/AI-For-Beginners/pull/103" target="_blank" rel="noopener noreferrer">PR #103 &nearr;</a>
           </div>
-          <h3>Cosine-Similarity Lookup &mdash; Runnable Concept Example</h3>
+          <h3>Cosine-Similarity Lookup &mdash; Runnable Example</h3>
           <p class="pr-path"><code>lessons/5-NLP/18-Transformers/applied-labs/r38-t011/</code></p>
-          <p><strong>Code Modifications:</strong> Created standalone <code>example.py</code> connecting query-key
-            attention dot products to normalized cosine similarity with <code>UNDEFINED_SENTINEL</code>
-            (<code>float('nan')</code>) for zero vectors, verified by 14 unit tests and updated lesson README.</p>
-          <p><strong>Technical Rationale:</strong> Returning an explicit NaN sentinel rather than <code>0.0</code> for
-            zero-norm vectors avoids conflating undefined direction with true orthogonality.</p>
+          <p><strong>Changes:</strong> Connected attention dot products to normalized cosine similarity with <code>UNDEFINED_SENTINEL</code> and 14 unit tests.</p>
+          <p><strong>Rationale:</strong> Returning NaN rather than <code>0.0</code> for zero vectors avoids conflating undefined direction with orthogonality.</p>
         </article>
       </div>
     </section>
 
-    <!-- Section 5: Education & Achievements -->
-    <section id="education" class="section">
-      <div class="section-header">
-        <span class="section-tag">04</span>
-        <h2>Education &amp; Achievements</h2>
-      </div>
-      <div class="edu-grid">
-        <div class="card">
-          <h3>Education</h3>
-          <p class="edu-degree">B.Tech in Computer Science &amp; Engineering (AI &amp; ML)</p>
-          <p class="edu-inst">Newton School of Technology</p>
-          <p class="edu-meta">Current Year: 1st Year &bull; Expected Graduation: 2030 <span class="muted">(confirm
-              year)</span></p>
+    <!-- 04 Education & Achievements -->
+    <section id="education" class="section section--left" data-hud="04" data-label="Education">
+      <div class="content content--wide">
+        <p class="eyebrow" data-reveal="true"><span class="eyebrow__num">04</span>Education &amp; Achievements</p>
+        <h2 class="title" data-reveal="true" style="--d: 80ms"><span class="title__in">Academic <span class="hl">Milestones</span></span></h2>
+        <div class="exp" data-reveal="true" style="--d: 160ms">
+          <article class="exp__card">
+            <div class="exp__head">
+              <span class="exp__badge">Education</span>
+              <span class="mono-num">2026 &ndash; 2030 (Expected)</span>
+            </div>
+            <h3 class="exp__org">Newton School of Technology</h3>
+            <p class="exp__tag">B.Tech in Computer Science &amp; Engineering (AI &amp; ML) &bull; 1st Year</p>
+          </article>
+
+          <article class="exp__card">
+            <div class="exp__head">
+              <span class="exp__badge">Certificate of Achievement</span>
+              <span class="mono-num">Oct 24&ndash;25, 2026</span>
+            </div>
+            <h3 class="exp__org">Hacktoberfest 26 &mdash; Participant</h3>
+            <p class="exp__tag">Awarded by MLH (Major League Hacking) &times; DEV &times; Newton School of Technology (NST SDC / Ajeenkya D Y Patil University).</p>
+            <div class="skill-links">
+              <a href="assets/hacktoberfest-26-certificate.pdf" target="_blank" rel="noopener noreferrer">View Certificate PDF &nearr;</a>
+              <a href="https://github.com/S-AI-Projects/AI-For-Beginners/pulls?q=is%3Apr+author%3Asatishsukhanandi007" target="_blank" rel="noopener noreferrer">Open-Source PR Record &nearr;</a>
+            </div>
+          </article>
         </div>
 
-        <div class="card todo-card">
-          <div class="todo-badge">ACTION REQUIRED BEFORE SUBMISSION</div>
-          <h3>Verified Achievements &amp; Certifications</h3>
-          <ul class="achievement-list">
-            <li>
-              <strong>[Achievement / Hackathon / Certification Name]</strong> &mdash; [Month Year] &bull;
-              <span>[Add public verification URL]</span>
-            </li>
-            <li>
-              <strong>[Competition / Coursework / Profile Milestone]</strong> &mdash; [Month Year] &bull;
-              <span>[Add public verification URL]</span>
-            </li>
-          </ul>
-        </div>
+        <dl class="stats" data-reveal="true" style="--d: 240ms">
+          <div><dt>S&amp;AI Pull Requests</dt><dd data-count="10">10</dd></div>
+          <div><dt>Codeforces Solutions</dt><dd data-count="130" data-suffix="+">130+</dd></div>
+        </dl>
       </div>
     </section>
 
-    <!-- 3D Hostel Room Tour Section -->
-    <section id="room-tour" class="section">
-      <div class="section-header">
-        <span class="section-tag">3D</span>
-        <h2>Hostel Room 3D Tour</h2>
-      </div>
-      <div class="card room-tour-card">
-        <div class="room-tour-header">
-          <p>Interactive Three.js 3D model of my 3-sharing hostel room (middle bed &amp; opposite wardrobe) with
-            Day/Night lighting toggle, tour stops, and WASD free-walk mode.</p>
-          <a class="btn btn-primary" href="room-tour.html" target="_blank" rel="noopener noreferrer">Open Fullscreen 3D
-            Tour &nearr;</a>
-        </div>
-        <div class="room-tour-frame-wrap">
-          <iframe src="room-tour.html" title="Interactive 3D Hostel Room Tour" class="room-tour-frame" loading="lazy"
-            allowfullscreen></iframe>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contribute Section -->
-    <section id="contribute" class="section">
-      <div class="section-header">
-        <span class="section-tag">+</span>
-        <h2>Contribute</h2>
-      </div>
-      <div class="card contribute-card">
-        <p>
-          Interested in collaborating on open-source AI/ML labs or Python algorithmic solutions? Feel free to fork, open
-          an issue, or submit a pull request on my repositories.
+    <!-- + Contribute -->
+    <section id="contribute" class="section section--right" data-hud="+" data-label="Contribute">
+      <div class="content">
+        <p class="eyebrow" data-reveal="true"><span class="eyebrow__num">+</span>Open-Source</p>
+        <h2 class="title" data-reveal="true" style="--d: 80ms"><span class="title__in">Collaborate <span class="hl">&amp; Contribute</span></span></h2>
+        <p class="body" data-reveal="true" style="--d: 160ms">
+          Interested in collaborating on AI/ML labs or Python algorithmic solutions? Fork, open an issue, or submit a pull request on my repositories.
         </p>
-        <div class="contribute-actions">
-          <a class="btn btn-primary" href="https://github.com/satishsukhanandi007/AI-For-Beginners" target="_blank"
-            rel="noopener noreferrer">Fork / PR: AI-For-Beginners</a>
-          <a class="btn btn-secondary" href="https://github.com/satishsukhanandi007/Code_Forces_Problems"
-            target="_blank" rel="noopener noreferrer">Contribute: Code_Forces_Problems</a>
-          <a class="btn btn-secondary" href="https://github.com/S-AI-Projects/AI-For-Beginners/issues" target="_blank"
-            rel="noopener noreferrer">Browse S&amp;AI Issues</a>
+        <div class="hero__actions" data-reveal="true" style="--d: 240ms">
+          <a class="btn btn--solid magnetic" href="https://github.com/satishsukhanandi007/AI-For-Beginners" target="_blank" rel="noopener noreferrer">Fork AI-For-Beginners &nearr;</a>
+          <a class="btn magnetic" href="https://github.com/satishsukhanandi007/Code_Forces_Problems" target="_blank" rel="noopener noreferrer">Code_Forces_Problems &nearr;</a>
+          <a class="btn magnetic" href="https://github.com/S-AI-Projects/AI-For-Beginners/issues" target="_blank" rel="noopener noreferrer">S&amp;AI Issues &nearr;</a>
         </div>
       </div>
     </section>
 
-    <!-- Section 6: Contact -->
-    <section id="contact" class="section">
-      <div class="section-header">
-        <span class="section-tag">05</span>
-        <h2>Contact</h2>
-      </div>
-      <div class="card contact-card">
-        <p>You can reach me via email or connect on GitHub and LinkedIn.</p>
-        <div class="contact-links">
-          <div class="contact-item">
-            <a class="contact-link" href="mailto:shyamsukhanandi007@gmail.com">
-              <span class="contact-label">Email</span>
-              <span class="contact-value">shyamsukhanandi007@gmail.com</span>
-            </a>
-            <button type="button" class="copy-btn" data-copy="shyamsukhanandi007@gmail.com"
-              aria-label="Copy Email">Copy</button>
+    <!-- 05 Contact -->
+    <section id="contact" class="section section--center" data-hud="05" data-label="Contact">
+      <div class="content content--center">
+        <p class="eyebrow eyebrow--center" data-reveal="true"><span class="eyebrow__num">05</span>Contact</p>
+        <h2 class="title" data-reveal="true" style="--d: 80ms"><span class="title__in">Let&rsquo;s <span class="hl">Connect</span></span></h2>
+        <p class="body body--center" data-reveal="true" style="--d: 160ms">
+          You can reach me via email or connect on GitHub and LinkedIn.
+        </p>
+        <a class="email magnetic" href="mailto:shyamsukhanandi007@gmail.com" data-reveal="true" style="--d: 220ms">shyamsukhanandi007@gmail.com</a>
+
+        <div class="socials" data-reveal="true" style="--d: 280ms">
+          <div class="contact-chip">
+            <a href="mailto:shyamsukhanandi007@gmail.com">Email</a>
+            <button type="button" class="copy-btn" data-copy="shyamsukhanandi007@gmail.com">Copy</button>
           </div>
-          <div class="contact-item">
-            <a class="contact-link" href="https://github.com/satishsukhanandi007" target="_blank"
-              rel="noopener noreferrer">
-              <span class="contact-label">GitHub</span>
-              <span class="contact-value">github.com/satishsukhanandi007</span>
-            </a>
-            <button type="button" class="copy-btn" data-copy="https://github.com/satishsukhanandi007"
-              aria-label="Copy GitHub URL">Copy</button>
+          <div class="contact-chip">
+            <a href="https://github.com/satishsukhanandi007" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <button type="button" class="copy-btn" data-copy="https://github.com/satishsukhanandi007">Copy</button>
           </div>
-          <div class="contact-item">
-            <a class="contact-link" href="https://www.linkedin.com/in/satish-sukhanandi-49b432422" target="_blank"
-              rel="noopener noreferrer">
-              <span class="contact-label">LinkedIn</span>
-              <span class="contact-value">linkedin.com/in/satish-sukhanandi-49b432422</span>
-            </a>
-            <button type="button" class="copy-btn" data-copy="https://www.linkedin.com/in/satish-sukhanandi-49b432422"
-              aria-label="Copy LinkedIn URL">Copy</button>
+          <div class="contact-chip">
+            <a href="https://www.linkedin.com/in/satish-sukhanandi-49b432422" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <button type="button" class="copy-btn" data-copy="https://www.linkedin.com/in/satish-sukhanandi-49b432422">Copy</button>
           </div>
         </div>
       </div>
+
+      <footer class="footer">
+        <span>&copy; 2026 Satish Sukhanandi</span>
+        <span>S&amp;AI Portfolio &bull; Newton School of Technology</span>
+      </footer>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>&copy; 2026 Satish Sukhanandi</span>
-      <span>Built for S&amp;AI Project Portfolio</span>
-    </div>
-  </footer>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="script.js"></script>
 </body>
-
 </html>

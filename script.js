@@ -81,6 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const hudLabel = document.getElementById("hud-label");
   const progressBar = document.getElementById("progress-bar");
   const navLinks = document.querySelectorAll(".nav__link");
+  const railLinks = document.querySelectorAll(".section-rail a");
   const sections = document.querySelectorAll("[data-hud]");
 
   const hudObserver = new IntersectionObserver(
@@ -96,11 +97,48 @@ document.addEventListener("DOMContentLoaded", () => {
           const href = link.getAttribute("href");
           link.classList.toggle("is-active", href === `#${id}` || (id === "sai-contributions" && href === "#work"));
         });
+        railLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.dataset.sec === id);
+        });
       });
     },
     { threshold: 0.35 }
   );
   sections.forEach((sec) => hudObserver.observe(sec));
+
+  // Animated Stat Counters
+  const countEls = document.querySelectorAll("[data-count]");
+  const countObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.count || 0);
+        const suffix = el.dataset.suffix || "";
+        const start = performance.now();
+        const dur = 950;
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = `${Math.round(target * eased)}${p >= 1 ? suffix : ""}`;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        countObserver.unobserve(el);
+      });
+    },
+    { threshold: 0.5 }
+  );
+  countEls.forEach((el) => countObserver.observe(el));
+
+  // Card Mouse-Tracking Spotlight Glow
+  document.querySelectorAll(".exp__card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
 
   // 6. Pinned Shelf Showcase (#work)
   const SHELF_ITEMS = [
@@ -188,21 +226,39 @@ document.addEventListener("DOMContentLoaded", () => {
   const workSection = document.getElementById("work");
   let activeShelfIdx = -1;
 
+  function jumpToShelf(idx) {
+    if (!workSection) return;
+    const clamped = Math.max(0, Math.min(SHELF_ITEMS.length - 1, idx));
+    const scrollable = workSection.offsetHeight - window.innerHeight;
+    const targetY = workSection.offsetTop + (clamped / Math.max(1, SHELF_ITEMS.length - 1)) * scrollable;
+    if (lenis) lenis.scrollTo(targetY);
+    else window.scrollTo({ top: targetY, behavior: "smooth" });
+  }
+
   if (shelfRail) {
     shelfRail.innerHTML = SHELF_ITEMS.map(
       (item, idx) =>
-        `<button type="button" class="shelf-rail__tick ${idx === 0 ? "is-featured" : ""}" data-idx="${idx}" aria-label="${item.title}"></button>`
+        `<button type="button" class="shelf-rail__tick ${idx === 0 ? "is-featured" : ""}" data-idx="${idx}" data-tip="${item.title}" aria-label="${item.title}">${String(idx + 1).padStart(2, "0")}</button>`
     ).join("");
     shelfRail.addEventListener("click", (e) => {
       const btn = e.target.closest(".shelf-rail__tick");
-      if (!btn || !workSection) return;
-      const idx = Number(btn.dataset.idx);
-      const scrollable = workSection.offsetHeight - window.innerHeight;
-      const targetY = workSection.offsetTop + (idx / Math.max(1, SHELF_ITEMS.length - 1)) * scrollable;
-      if (lenis) lenis.scrollTo(targetY);
-      else window.scrollTo({ top: targetY, behavior: "smooth" });
+      if (!btn) return;
+      jumpToShelf(Number(btn.dataset.idx));
     });
   }
+
+  window.addEventListener("keydown", (e) => {
+    if (!workSection) return;
+    const rect = workSection.getBoundingClientRect();
+    if (rect.top > 120 || rect.bottom < window.innerHeight - 120) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      jumpToShelf(activeShelfIdx + 1);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      jumpToShelf(activeShelfIdx - 1);
+    }
+  });
 
   function renderShelf(idx) {
     if (idx === activeShelfIdx || !shelfCard) return;
@@ -222,8 +278,16 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="shelf-card__links">
         ${item.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="${l.live ? "is-live" : ""}">${l.live ? "<i></i>" : ""}${l.label}</a>`).join("")}
         <a href="#sai-contributions">Full Index &darr;</a>
+        <span class="shelf-step">
+          <button type="button" id="shelf-prev" aria-label="Previous item">&larr;</button>
+          <button type="button" id="shelf-next" aria-label="Next item">&rarr;</button>
+        </span>
       </div>
     `;
+    const prevBtn = document.getElementById("shelf-prev");
+    const nextBtn = document.getElementById("shelf-next");
+    if (prevBtn) prevBtn.addEventListener("click", () => jumpToShelf(idx - 1));
+    if (nextBtn) nextBtn.addEventListener("click", () => jumpToShelf(idx + 1));
     if (shelfRail) {
       shelfRail.querySelectorAll(".shelf-rail__tick").forEach((t, i) => {
         t.setAttribute("aria-current", String(i === idx));
@@ -433,14 +497,40 @@ document.addEventListener("DOMContentLoaded", () => {
         const g = c.getContext("2d");
         const grad = g.createLinearGradient(0, 0, 0, 512);
         if (isNight) {
-          grad.addColorStop(0, "#0b132b");
-          grad.addColorStop(1, "#1c2541");
+          grad.addColorStop(0, "#090f24");
+          grad.addColorStop(1, "#182442");
         } else {
-          grad.addColorStop(0, "#7ab8eb");
-          grad.addColorStop(1, "#d9ecfa");
+          grad.addColorStop(0, "#6fb1e8");
+          grad.addColorStop(1, "#dbeeff");
         }
         g.fillStyle = grad;
         g.fillRect(0, 0, 512, 512);
+
+        const towers = [
+          { x: 18, w: 86, top: 150, col: isNight ? "#111a2e" : "#7c8fa6" },
+          { x: 112, w: 98, top: 85, col: isNight ? "#0d1526" : "#6b7f99" },
+          { x: 218, w: 108, top: 120, col: isNight ? "#141f38" : "#8396ad" },
+          { x: 334, w: 88, top: 65, col: isNight ? "#0e172a" : "#647892" },
+          { x: 428, w: 74, top: 140, col: isNight ? "#121d33" : "#798ca3" }
+        ];
+        towers.forEach((b, bi) => {
+          g.fillStyle = b.col;
+          g.fillRect(b.x, b.top, b.w, 512 - b.top);
+          const cols = Math.floor((b.w - 16) / 14);
+          const rows = Math.floor((500 - b.top) / 18);
+          for (let r = 0; r < rows; r++) {
+            for (let col = 0; col < cols; col++) {
+              const lit = (r * 7 + col * 3 + bi) % 3 !== 0;
+              if (isNight) {
+                g.fillStyle = lit ? ((r + col) % 4 === 0 ? "#7dd3fc" : "#ffd27d") : "rgba(255,255,255,0.05)";
+              } else {
+                g.fillStyle = lit ? "rgba(219,238,255,0.55)" : "rgba(30,45,65,0.22)";
+              }
+              g.fillRect(b.x + 10 + col * 14, b.top + 14 + r * 18, 8, 10);
+            }
+          }
+        });
+
         const t = new THREE.CanvasTexture(c);
         t.encoding = THREE.sRGBEncoding;
         return t;
@@ -575,8 +665,20 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       box(0.03, 0.22, 0.03, 0xd1d5db, 2.1, 2.7, 2.5, scene, false);
 
+      const stageHits = [];
+      function tagStage(obj, targetId, openUrl = null, tip = "") {
+        obj.traverse((o) => {
+          if (o.isMesh) {
+            o.userData.targetId = targetId;
+            if (openUrl) o.userData.openUrl = openUrl;
+            if (tip) o.userData.tip = tip;
+            stageHits.push(o);
+          }
+        });
+      }
+
       // 3 Wardrobes (two outside corner flush with X=0.85, one in entrance niche)
-      function makeWardrobe(x, z) {
+      function makeWardrobe(x, z, targetId, openUrl = null, tip = "") {
         const g = new THREE.Group();
         g.position.set(x, 0, z);
         scene.add(g);
@@ -587,10 +689,45 @@ document.addEventListener("DOMContentLoaded", () => {
         box(0.01, 1.84, 0.01, 0x7c5d36, 0.285, 1.0, 0, g, false);
         box(0.01, 0.04, 0.04, 0xe5e7eb, 0.286, 0.98, -0.05, g, false);
         box(0.01, 0.04, 0.04, 0xe5e7eb, 0.286, 0.98, 0.05, g, false);
+        if (targetId) tagStage(g, targetId, openUrl, tip);
       }
-      makeWardrobe(0.29, 4.45);
-      makeWardrobe(0.57, 1.48);
-      makeWardrobe(0.57, 0.62);
+      makeWardrobe(0.29, 4.45, null);
+      makeWardrobe(0.57, 1.48, "#about", null, "Wardrobe • About Me");
+      makeWardrobe(0.57, 0.62, null);
+
+      // Framed Hacktoberfest 26 Certificate on right wall above Satish's bed & desk
+      const certCanvas = document.createElement("canvas");
+      certCanvas.width = 512; certCanvas.height = 360;
+      const cg = certCanvas.getContext("2d");
+      cg.fillStyle = "#1a1438"; cg.fillRect(0, 0, 512, 360);
+      cg.fillStyle = "#f4f1fa"; cg.fillRect(22, 22, 468, 316);
+      cg.fillStyle = "#18181b"; cg.font = "700 22px sans-serif";
+      cg.fillText("HACKTOBERFEST 26", 138, 64);
+      cg.font = "700 28px serif";
+      cg.fillText("CERTIFICATE", 162, 114);
+      cg.font = "600 16px sans-serif"; cg.fillStyle = "#4c1d95";
+      cg.fillText("OF ACHIEVEMENT  •  PARTICIPANT", 122, 145);
+      cg.fillStyle = "#0f172a"; cg.font = "700 24px sans-serif";
+      cg.fillText("Satish Sukhanandi", 148, 202);
+      cg.fillStyle = "#475569"; cg.font = "500 14px sans-serif";
+      cg.fillText("Date: Oct 24-25, 2026  •  MLH + DEV + NST", 112, 250);
+      const certTex = new THREE.CanvasTexture(certCanvas);
+      certTex.encoding = THREE.sRGBEncoding;
+      const certGrp = new THREE.Group();
+      certGrp.position.set(4.18, 1.68, 2.60);
+      scene.add(certGrp);
+      const certFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x38bdf8, emissiveIntensity: 0, roughness: 0.4 });
+      box(0.025, 0.56, 0.78, certFrameMat, 0.005, 0, 0, certGrp);
+      const certGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide });
+      const certGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.62), certGlowMat);
+      certGlow.position.set(-0.014, 0, 0);
+      certGlow.rotation.y = -Math.PI / 2;
+      certGrp.add(certGlow);
+      const certPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.50), new THREE.MeshBasicMaterial({ map: certTex }));
+      certPlane.position.set(-0.01, 0, 0);
+      certPlane.rotation.y = -Math.PI / 2;
+      certGrp.add(certPlane);
+      tagStage(certGrp, "#education", "assets/hacktoberfest-26-certificate.pdf", "Certificate • Click to open PDF ↗");
 
       // 3 Beds
       const satishSheetMat = new THREE.MeshStandardMaterial({ map: makeSatishSheetTex(), roughness: 0.88 });
@@ -622,8 +759,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isSatishDesk) {
           box(0.06, 0.36, 0.32, satishSheetMat, 3.22, 0.68, z);
           box(0.02, 0.14, 0.14, 0xfafafa, 4.18, 0.88, z - 0.36, scene, false);
-          box(0.24, 0.015, 0.33, 0x1e222b, 3.88, 0.77, z);
-          const lid = box(0.012, 0.22, 0.33, 0x1e222b, 3.99, 0.88, z);
+
+          const macGrp = new THREE.Group();
+          macGrp.position.set(3.88, 0.77, z - 0.07);
+          scene.add(macGrp);
+          box(0.24, 0.015, 0.33, 0x1e222b, 0, 0, 0, macGrp);
+          const lid = box(0.012, 0.22, 0.33, 0x1e222b, 0.11, 0.11, 0, macGrp);
           lid.rotation.z = -0.22;
           const scrCanvas = document.createElement("canvas");
           scrCanvas.width = 256; scrCanvas.height = 160;
@@ -643,20 +784,29 @@ document.addEventListener("DOMContentLoaded", () => {
           scr.position.x = -0.007;
           scr.rotation.y = -Math.PI / 2;
           lid.add(scr);
+          tagStage(macGrp, "#sai-contributions", null, "MacBook • View S&AI PRs");
+
+          const bookGrp = new THREE.Group();
+          bookGrp.position.set(3.88, 0.776, z + 0.27);
+          scene.add(bookGrp);
+          box(0.22, 0.032, 0.17, 0x1d4ed8, 0, 0, 0, bookGrp);
+          box(0.20, 0.024, 0.15, 0xf8fafc, -0.005, 0.002, 0, bookGrp);
+          tagStage(bookGrp, "#education", null, "Book • Education Details");
+          window.__popObjs = { certGrp, macGrp, bookGrp };
         }
       }
       makeDesk(1.19, 0.44, 0x1a1d23, false);
       makeDesk(3.05, 0.80, 0xf3f4f6, true);
       makeDesk(4.70, 0.54, 0x1a1d23, false);
 
-      // Scroll-driven camera waypoints through the room
+      // Scroll-driven camera waypoints (right side toward Bed, Mac, Book & Certificate on right)
       const WAYPOINTS = [
-        { p: new THREE.Vector3(1.55, 1.75, 4.45), l: new THREE.Vector3(2.45, 1.05, 1.7) },
-        { p: new THREE.Vector3(2.2, 1.35, 1.48), l: new THREE.Vector3(0.55, 1.25, 1.48) },
-        { p: new THREE.Vector3(2.25, 1.38, 2.75), l: new THREE.Vector3(3.85, 0.85, 2.65) },
-        { p: new THREE.Vector3(2.55, 1.55, 3.15), l: new THREE.Vector3(3.75, 0.9, 2.35) },
-        { p: new THREE.Vector3(2.35, 1.5, 2.75), l: new THREE.Vector3(0.55, 1.45, 2.75) },
-        { p: new THREE.Vector3(2.1, 1.5, 3.05), l: new THREE.Vector3(1.3, 1.35, 4.95) }
+        { p: new THREE.Vector3(1.55, 1.75, 4.45), l: new THREE.Vector3(2.85, 1.15, 2.15) },
+        { p: new THREE.Vector3(1.85, 1.48, 2.20), l: new THREE.Vector3(3.85, 1.18, 2.55) },
+        { p: new THREE.Vector3(2.25, 1.38, 2.82), l: new THREE.Vector3(3.92, 0.86, 2.98) },
+        { p: new THREE.Vector3(2.75, 1.25, 2.98), l: new THREE.Vector3(3.92, 0.85, 2.98) },
+        { p: new THREE.Vector3(2.15, 1.50, 1.95), l: new THREE.Vector3(4.10, 1.42, 1.85) },
+        { p: new THREE.Vector3(1.95, 1.55, 3.45), l: new THREE.Vector3(3.75, 1.22, 2.75) }
       ];
 
       const cp = WAYPOINTS[0].p.clone();
@@ -708,6 +858,58 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       renderer.setSize(window.innerWidth, window.innerHeight, false);
 
+      // Clickable 3D objects + Mouse-Look Parallax + Hover Tooltip
+      const stageRay = new THREE.Raycaster();
+      const stagePt = new THREE.Vector2();
+      const stageTip = document.getElementById("stage-tip");
+      let mouseNX = 0, mouseNY = 0;
+      const isUiTarget = (el) =>
+        Boolean(el && el.closest("a, button, .exp__card, .shelf-card, .shelf-rail, .section-rail, .pr-grid, .roles, .stats, .contact-chip, .header"));
+
+      window.addEventListener("pointermove", (e) => {
+        mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseNY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+        if (isUiTarget(e.target)) {
+          document.body.style.cursor = "";
+          if (stageTip) stageTip.hidden = true;
+          return;
+        }
+        stagePt.set(mouseNX, mouseNY);
+        stageRay.setFromCamera(stagePt, cam);
+        const hit = stageRay.intersectObjects(stageHits, false)[0];
+        document.body.style.cursor = hit ? "pointer" : "";
+        if (stageTip) {
+          if (hit && hit.object.userData.tip) {
+            stageTip.textContent = hit.object.userData.tip;
+            stageTip.style.left = `${e.clientX + 14}px`;
+            stageTip.style.top = `${e.clientY + 14}px`;
+            stageTip.hidden = false;
+          } else {
+            stageTip.hidden = true;
+          }
+        }
+      });
+
+      window.addEventListener("click", (e) => {
+        if (isUiTarget(e.target)) return;
+        stagePt.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+        stageRay.setFromCamera(stagePt, cam);
+        const hit = stageRay.intersectObjects(stageHits, false)[0];
+        if (hit) {
+          if (hit.object.userData.openUrl) {
+            window.open(hit.object.userData.openUrl, "_blank", "noopener,noreferrer");
+          }
+          if (hit.object.userData.targetId) {
+            const el = document.querySelector(hit.object.userData.targetId);
+            if (el) {
+              if (lenis) lenis.scrollTo(el, { offset: 0 });
+              else el.scrollIntoView({ behavior: "smooth" });
+            }
+          }
+        }
+      });
+
       roomStage = {
         update(scrollFrac) {
           const seg = scrollFrac * (WAYPOINTS.length - 1);
@@ -715,11 +917,33 @@ document.addEventListener("DOMContentLoaded", () => {
           const f = seg - i;
           tp.lerpVectors(WAYPOINTS[i].p, WAYPOINTS[i + 1].p, f);
           tl.lerpVectors(WAYPOINTS[i].l, WAYPOINTS[i + 1].l, f);
+          tl.z += mouseNX * 0.16;
+          tl.y += mouseNY * 0.09;
           cp.lerp(tp, 0.08);
           cl.lerp(tl, 0.08);
           cam.position.copy(cp);
           cam.lookAt(cl);
           fan.rotation.y += 0.04;
+
+          const eduActive = seg > 3.5 && seg <= 4.75;
+          const po = window.__popObjs;
+          if (po) {
+            const t = performance.now() * 0.0025;
+            const macPop = seg >= 1.8 && seg <= 3.5 ? 1.3 : 1.0;
+            const certPop = eduActive ? 1.65 : 1.0;
+            const bookPop = eduActive ? 1.25 : 1.0;
+            po.macGrp.scale.lerp(new THREE.Vector3(macPop, macPop, macPop), 0.1);
+            po.certGrp.scale.lerp(new THREE.Vector3(certPop, certPop, certPop), 0.1);
+            po.bookGrp.scale.lerp(new THREE.Vector3(bookPop, bookPop, bookPop), 0.1);
+
+            const targetCertX = eduActive ? 3.65 : 4.18;
+            const targetCertY = eduActive ? 1.66 + Math.sin(t) * 0.014 : 1.68;
+            po.certGrp.position.x += (targetCertX - po.certGrp.position.x) * 0.08;
+            po.certGrp.position.y += (targetCertY - po.certGrp.position.y) * 0.08;
+            certFrameMat.emissiveIntensity += ((eduActive ? 0.65 : 0) - certFrameMat.emissiveIntensity) * 0.1;
+            certGlowMat.opacity += ((eduActive ? 0.42 + 0.12 * Math.sin(t * 2) : 0) - certGlowMat.opacity) * 0.1;
+          }
+
           renderer.render(scene, cam);
         }
       };
