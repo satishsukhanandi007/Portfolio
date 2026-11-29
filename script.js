@@ -161,6 +161,13 @@ document.addEventListener("DOMContentLoaded", () => {
       links: [{ label: "GitHub Repo ↗", url: "https://github.com/satishsukhanandi007/Code_Forces_Problems", live: true }]
     },
     {
+      kicker: "Project 03 • Portfolio Rubric",
+      title: "Personal Developer Portfolio",
+      blurb: "<strong>Problem & Architecture:</strong> Rubric-aligned developer portfolio showcasing education, projects, S&AI PR evidence, and an interactive Three.js 3D hostel room tour.",
+      stack: "HTML5 • CSS3 • JavaScript • Three.js",
+      links: [{ label: "Launch 3D Tour ↗", url: "room-tour.html", live: true }]
+    },
+    {
       kicker: "S&AI PR #112 • R38-T020 • CV",
       title: "Tensor-Shape Scenario Assessment",
       blurb: "<strong>Changes:</strong> N×H×W validation, [0,255]→[0,1] normalization, <code>assess_scenarios()</code>, 7 unit tests. Enforces strict boundary rejection.",
@@ -369,11 +376,11 @@ document.addEventListener("DOMContentLoaded", () => {
         formStatus.textContent = "Delivering message...";
       }
 
-      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=shyamsukhanandi007@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
-      const mailtoUrl = `mailto:shyamsukhanandi007@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=shyam.sukhanandi@icloud.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+      const mailtoUrl = `mailto:shyam.sukhanandi@icloud.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
 
       try {
-        const res = await fetch("https://formsubmit.co/ajax/shyamsukhanandi007@gmail.com", {
+        const res = await fetch("https://formsubmit.co/ajax/shyam.sukhanandi@icloud.com", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ name, email, _subject: subject, message })
@@ -396,7 +403,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = mailtoUrl;
       } finally {
         if (submitBtn) submitBtn.disabled = false;
-        if (btnText) btnText.textContent = "Send to shyamsukhanandi007@gmail.com";
+        if (btnText) btnText.textContent = "Send to shyam.sukhanandi@icloud.com";
       }
     });
   }
@@ -920,7 +927,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { p: new THREE.Vector3(1.55, 1.75, 4.45), l: new THREE.Vector3(2.85, 1.15, 2.15) },
         { p: new THREE.Vector3(1.85, 1.48, 2.20), l: new THREE.Vector3(3.85, 1.18, 2.55) },
         { p: new THREE.Vector3(2.25, 1.38, 2.82), l: new THREE.Vector3(3.92, 0.86, 2.98) },
-        { p: new THREE.Vector3(2.75, 1.25, 2.98), l: new THREE.Vector3(3.92, 0.85, 2.98) },
+        { p: new THREE.Vector3(3.15, 1.08, 2.96), l: new THREE.Vector3(3.89, 0.86, 2.95) },
         { p: new THREE.Vector3(2.15, 1.50, 1.95), l: new THREE.Vector3(4.10, 1.42, 1.85) },
         { p: new THREE.Vector3(1.95, 1.55, 3.45), l: new THREE.Vector3(3.75, 1.22, 2.75) }
       ];
@@ -930,40 +937,53 @@ document.addEventListener("DOMContentLoaded", () => {
       const tp = cp.clone();
       const tl = cl.clone();
 
-      let isDay = false;
+      function isIndianDaytime() {
+        const now = new Date();
+        const istHour = Math.floor(((now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440) / 60);
+        return istHour >= 6 && istHour < 20;
+      }
+      let isDay = isIndianDaytime();
       const stageThemeBtn = document.getElementById("stage-theme");
-      if (stageThemeBtn) {
-        stageThemeBtn.addEventListener("click", () => {
-          isDay = !isDay;
-          if (isDay) {
-            scene.background.setHex(0xcfd8e3);
-            hemi.intensity = 0.75;
-            winLight.intensity = 0.95;
-            tubeLight.intensity = 0.45;
-            tubeLight2.intensity = 0.45;
-            tubeMat.emissiveIntensity = 1.0;
-            washLight.intensity = 0.4;
-            laptopGlow.intensity = 0.2;
-            transomMat.emissiveIntensity = 0.35;
-            winBackdropMat.map = makeWindowSkyTex(false);
-            winBackdropMat.needsUpdate = true;
+      function applyStageTheme() {
+        if (isDay) {
+          scene.background.setHex(0xcfd8e3);
+          hemi.intensity = 0.75;
+          winLight.intensity = 0.95;
+          tubeLight.intensity = 0.45;
+          tubeLight2.intensity = 0.45;
+          tubeMat.emissiveIntensity = 1.0;
+          washLight.intensity = 0.4;
+          laptopGlow.intensity = 0.2;
+          transomMat.emissiveIntensity = 0.35;
+          winBackdropMat.map = makeWindowSkyTex(false);
+          winBackdropMat.needsUpdate = true;
+          if (stageThemeBtn) {
             stageThemeBtn.textContent = "Day Room";
             stageThemeBtn.classList.add("is-on");
-          } else {
-            scene.background.setHex(0x0b1220);
-            hemi.intensity = 0.25;
-            winLight.intensity = 0.08;
-            tubeLight.intensity = 0.72;
-            tubeLight2.intensity = 0.72;
-            tubeMat.emissiveIntensity = 1.6;
-            washLight.intensity = 0.55;
-            laptopGlow.intensity = 0.5;
-            transomMat.emissiveIntensity = 0.15;
-            winBackdropMat.map = makeWindowSkyTex(true);
-            winBackdropMat.needsUpdate = true;
+          }
+        } else {
+          scene.background.setHex(0x0b1220);
+          hemi.intensity = 0.25;
+          winLight.intensity = 0.08;
+          tubeLight.intensity = 0.72;
+          tubeLight2.intensity = 0.72;
+          tubeMat.emissiveIntensity = 1.6;
+          washLight.intensity = 0.55;
+          laptopGlow.intensity = 0.5;
+          transomMat.emissiveIntensity = 0.15;
+          winBackdropMat.map = makeWindowSkyTex(true);
+          winBackdropMat.needsUpdate = true;
+          if (stageThemeBtn) {
             stageThemeBtn.textContent = "Night Room";
             stageThemeBtn.classList.remove("is-on");
           }
+        }
+      }
+      applyStageTheme();
+      if (stageThemeBtn) {
+        stageThemeBtn.addEventListener("click", () => {
+          isDay = !isDay;
+          applyStageTheme();
         });
       }
 
@@ -1050,7 +1070,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const po = window.__popObjs;
           if (po) {
             const t = performance.now() * 0.0025;
-            const macPop = workActive ? 1.12 : 1.0;
+            const macPop = workActive ? 1.28 : 1.0;
             const certPop = eduActive ? 1.65 : 1.0;
             const bookPop = eduActive ? 1.25 : 1.0;
             po.macGrp.scale.lerp(new THREE.Vector3(macPop, macPop, macPop), 0.1);

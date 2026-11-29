@@ -1190,11 +1190,43 @@ main .shelf-ui__head {
   margin-bottom: 6px;
 }
 
+.pr-card h3 a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.pr-card h3 a:hover {
+  color: var(--amber);
+}
+
 .pr-path {
   font-size: 0.8rem;
   color: var(--muted);
   margin-bottom: 8px;
   word-break: break-all;
+}
+
+.pr-path a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(223, 178, 116, 0.35);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.pr-path a:hover {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+
+.pr-card p a code {
+  border-bottom: 1px dashed rgba(223, 178, 116, 0.45);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.pr-card p a:hover code {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
 }
 
 .pr-card p {

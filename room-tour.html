@@ -1044,8 +1044,13 @@
       markers.push(m);
     });
 
-    // Day / Night Toggle
-    let isNight = false;
+    // Day / Night Toggle (Default based on Indian Standard Time GMT+5:30: 6AM-8PM Day, 8PM-6AM Night)
+    function isIndianDaytime() {
+      const now = new Date();
+      const istHour = Math.floor(((now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440) / 60);
+      return istHour >= 6 && istHour < 20;
+    }
+    let isNight = !isIndianDaytime();
     const themeBtn = $("theme-toggle");
     function applyLighting() {
       if (isNight) {
@@ -1082,6 +1087,7 @@
       isNight = !isNight;
       applyLighting();
     });
+    applyLighting();
 
     // Camera & Free-Walk Controls
     let cur = "overview";
